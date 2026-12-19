@@ -245,7 +245,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (mainImg) { mainImg.src = btn.dataset.src; mainImg.alt = btn.dataset.title; }
       if (mainTitle) mainTitle.textContent = btn.dataset.title;
       if (mainDesc) mainDesc.textContent = btn.dataset.desc;
-      if (mainCmd) mainCmd.textContent = btn.dataset.cmd || '';
+      if (mainCmd) {
+        mainCmd.hidden = !btn.dataset.cmd;
+        mainCmd.textContent = btn.dataset.cmd || '';
+      }
     });
   });
 
