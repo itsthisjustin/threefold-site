@@ -1,0 +1,59 @@
+# ThreeFold
+
+> Three.js in, native Defold games out, built and verified by coding agents.
+> Website: https://threefold.build | Repository: https://github.com/itsthisjustin/threefold
+
+ThreeFold compiles Three.js worlds (geometry, PBR materials, clustered point/spot lights up to 128 per cell, L2 SH light probes, custom ShaderMaterial GLSL with declared render passes (shadow maps, render targets, post-processing), glTF, animations, rigs, GPU skinning, morph targets, sound, first-person viewmodels) and TypeScript gameplay scripts into native Defold resources, with gameplay compiled to Lua. The CLI supports headless HTML5 runs, native macOS tours, Three.js vs Defold pixel diffs, and frame-locked HTML5 input replays.
+
+Three.js, Node, and TypeScript are development tools only. Use Defold to package and test releases on desktop, mobile, web, and consoles. Console builds require platform approval and SDK access.
+
+Write game behavior in TypeScript, including UI, input, saves and camera logic. Attach scene scripts and check the `scripts` list in `threefold validate <scene> --json`, or use `buildComponents` from `threefold/components` for projects with their own Defold collection (see `docs/components.md`). Keep Lua and renderer implementation in the SDK. Flag missing capabilities instead of building a separate Defold host for the game.
+
+## Quick Start for Coding Agents
+
+Start in an SDK checkout. Follow [Getting Started](docs/getting-started.md) to install dependencies, Chromium and bob.jar, run doctor, and put threefold on PATH with `npm link`. Keep the checkout in place.
+
+1. Create a linked project in a new folder. Use `--quickstart skate`, `sidescroller`, `wave_shooter`, or `room` for another starter.
+   ```bash
+   threefold init my-game  # Bellwether by default. See threefold list quickstarts.
+   cd my-game && npm install
+   npx threefold doctor
+   npm run render
+   npm run tour
+   npm run play
+   ```
+2. Or install the portable Agent Skill globally:
+   ```bash
+   threefold skill install          # ~/.agents/skills/threefold/SKILL.md
+   threefold skill install --claude # ~/.claude/skills/threefold/SKILL.md
+   ```
+3. Discover schemas and assets live from the CLI (use `--json` with list and describe, help prints text):
+   - `threefold help`
+   - `threefold schema metadata`
+   - `threefold list assets`
+   - `threefold describe <asset-id>`
+
+## Verification Loop
+
+1. `threefold validate <scene>`: normalize, compile, and type-check TypeScript scripts.
+2. `threefold render <scene> --views all`: render in Defold and visually inspect the PNGs.
+3. `threefold compare <scene>`: pixel-diff Three.js vs Defold. Choose scene-specific limits with `--max` and `--max-changed`.
+4. `threefold tour <scene> --tour all`: drive the player through real physics and assert outcomes/events.
+5. `threefold compare <scene> --behavior`: compare graybox and final outcomes for the scripted tours.
+6. `threefold verify-build <scene>` & `threefold evidence <scene>`: verify clean copies and review evidence. Only HTML5 blocks external network access. Native input tours on macOS require Accessibility permission. Check the unverified list.
+
+Exit codes: `0` ok, `1` invalid/failed, `2` usage, `3` build/capture failed, `4` environment problem (`threefold doctor`).
+
+## Documentation
+
+- [Documentation Portal](docs.html)
+- [Getting Started](docs/getting-started.md)
+- [Agent Guide](docs/agent-guide.md)
+- [Authoring Guide](docs/authoring.md)
+- [Scripting Guide](docs/scripting.md)
+- [Defold Components](docs/components.md)
+- [Verification Guide](docs/verification.md)
+- [CLI Reference](docs/cli.md)
+- [Portable Agent Skill](skills/threefold/SKILL.md)
+- [Full Agent Manual](AGENTS.md)
+- [Roadmap](docs/roadmap.md)

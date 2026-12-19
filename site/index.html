@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ThreeFold: Three.js in, native Defold games out</title>
+  <meta name="description" content="ThreeFold compiles Three.js worlds and TypeScript gameplay scripts into native Defold games, built and verified headlessly by coding agents." />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#060609" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <img src="images/logo.webp" width="32" height="32" alt="" aria-hidden="true" />
+        <span>ThreeFold</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#gallery">Games</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#platforms">Platforms</a>
+        <a href="#workbench">Workbench</a>
+        <a href="#agents">Agents</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn sm" href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn sm mono" href="llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <h1>Fold Three.js worlds into <span class="holo-text">native Defold</span> games.</h1>
+            <p class="lead">
+              Build 3D games in Three.js and TypeScript. Ship natively with Defold on desktop, mobile, and consoles including Nintendo Switch, PlayStation 5, and Xbox.
+            </p>
+            <div class="hero-ctas">
+              <a class="btn primary" href="#agents">Start a Project</a>
+              <a class="docs-link" href="docs.html">Read Docs</a>
+              <a class="docs-link" href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+
+          <div class="knot" id="knot">
+            <div class="knot-tilt">
+              <img class="knot-glow" src="images/logo.webp" alt="" />
+              <img class="knot-body" src="images/logo.webp" alt="" />
+            </div>
+            <canvas id="knot-canvas" tabindex="0" role="img" aria-label="Game screenshots orbiting a rotating shape. Drag or use the arrow keys to spin it; click a screenshot to open it in the gallery."></canvas>
+          </div>
+        </div>
+
+        <!-- Tabbed CLI Bar + Agent Skill Pill -->
+        <div class="cli-bar-wrap">
+          <div class="term-tabs">
+            <button class="term-tab active" data-term="quickstart">Init Project</button>
+            <button class="term-tab" data-term="skill">Install Skill</button>
+            <button class="term-tab" data-term="tour">Render &amp; Tour</button>
+            <button class="term-tab" data-term="verify">Verify Build</button>
+          </div>
+          <div class="term-window">
+            <div class="term-body">
+              <div class="term-cmd-wrap">
+                <span class="term-prompt">$</span>
+                <span id="term-cmd">threefold init ~/my-game &amp;&amp; cd ~/my-game &amp;&amp; npm install</span><span class="term-cursor"></span>
+              </div>
+              <button class="term-copy" id="term-copy">Copy</button>
+            </div>
+          </div>
+          <div class="skill-link-row">
+            <a class="skill-pill" href="#agents">
+              <span class="skill-badge">SKILL.md</span>
+              <span>Portable instructions for Claude Code, Codex, Cursor &amp; Antigravity &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="section" id="gallery">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Made With ThreeFold</div>
+          <h2>See what's possible in ThreeFold</h2>
+          <p>Explore five games. Four have playable SDK quickstarts. Cozy Railways is a showcase only.</p>
+        </div>
+
+        <div class="gallery-stage lit">
+          <div class="gallery-viewport">
+            <img id="gallery-img" src="images/cozy-station.png" alt="Cozy Railways: station RTS view" />
+          </div>
+          <div class="gallery-meta">
+            <div>
+              <strong id="gallery-title">Cozy Railways: RTS railway builder</strong><br />
+              <span id="gallery-desc">A top-down railway sandbox with a windmill, red-roofed station, and river.</span>
+            </div>
+            <span class="cmd-chip" id="gallery-cmd">Showcase only</span>
+          </div>
+        </div>
+
+        <div class="gallery-thumbs">
+          <button class="thumb-btn lit active" data-src="images/cozy-station.png" data-title="Cozy Railways: RTS railway builder" data-desc="A top-down railway sandbox with a windmill, red-roofed station, and river." data-cmd="Showcase only">
+            <img src="images/cozy-station.png" alt="" loading="lazy" />
+            <span>RTS Builder</span>
+          </button>
+          <button class="thumb-btn lit" data-src="images/bellwether.png" data-title="Bellwether · Depot bodycam" data-desc="Captured in the full game. The starter includes the depot desk, interactive terminal (E) and chest light (F)." data-cmd="threefold init my-game">
+            <img src="images/bellwether.png" alt="" loading="lazy" />
+            <span>First-Person</span>
+          </button>
+          <button class="thumb-btn lit" data-src="images/skate.png" data-title="After Hours: rooftop fingerboarding" data-desc="Flick the board to pop a trick and tap to catch it. Land all four tricks on a rooftop at dusk." data-cmd="threefold init my-game --quickstart skate">
+            <img src="images/skate.png" alt="" loading="lazy" />
+            <span>Fingerboard</span>
+          </button>
+          <button class="thumb-btn lit" data-src="images/wave-shooter.png" data-title="Last Stop: isometric survival shooter" data-desc="A lone survivor faces a wave of zombies between abandoned cars outside a boarded-up market." data-cmd="threefold init my-game --quickstart wave_shooter">
+            <img src="images/wave-shooter.png" alt="" loading="lazy" />
+            <span>Survival Shooter</span>
+          </button>
+          <button class="thumb-btn lit" data-src="images/sidescroller.png" data-title="Pixel Vale: 2.5D pixel side-scroller" data-desc="A swordsman battles spear guards, hounds, and bats across a flooded battlement." data-cmd="threefold init my-game --quickstart sidescroller">
+            <img src="images/sidescroller.png" alt="" loading="lazy" />
+            <span>Pixel Platformer</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Stage Fold Workflow -->
+    <section class="section" id="workflow">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">The ThreeFold Pipeline</div>
+          <h2>From Three.js to a tested Defold build</h2>
+          <p>Three.js, Node, and TypeScript run during development. The shipped build is native Defold resources and compiled Lua.</p>
+        </div>
+
+        <div class="fold-steps">
+          <div class="fold-card">
+            <span class="dots" aria-hidden="true"></span>
+            <div class="fold-num"><b class="holo-text">01</b> AUTHOR</div>
+            <h3>Three.js world + TypeScript scripts</h3>
+            <p>Build rooms, props, PBR materials, glTF imports, rigs, light probes, and viewmodels in Three.js. Attach typed Defold gameplay scripts with <code>defineScript</code>.</p>
+          </div>
+          <div class="fold-card">
+            <span class="dots" aria-hidden="true"></span>
+            <div class="fold-num"><b class="holo-text">02</b> COMPILE</div>
+            <h3>Batch geometry for Defold</h3>
+            <p>ThreeFold groups static meshes by material and zone, exports textures, collision, and animations, and compiles TypeScript to Lua 5.1.</p>
+          </div>
+          <div class="fold-card">
+            <span class="dots" aria-hidden="true"></span>
+            <div class="fold-num"><b class="holo-text">03</b> VERIFY</div>
+            <h3>Headless renders, diffs &amp; tours</h3>
+            <p>Captures real Defold screenshots, pixel-diffs against Three.js, runs the gameplay tours you write, and replays frame-locked input.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platforms & Why Defold -->
+    <section class="section" id="platforms">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Powered By Defold</div>
+          <h2>Where can you ship with Defold?</h2>
+          <p>
+            ThreeFold builds and tests HTML5 previews and can run native desktop tours on macOS. Use <a href="https://defold.com/faq/faq/">Defold</a> to package and test your game for each release platform.
+          </p>
+        </div>
+
+        <div class="platform-grid">
+          <div class="platform-card lit">
+            <div class="platform-tag holo-text">Consoles</div>
+            <h3>Switch, PS5 &amp; Xbox</h3>
+            <p>Export to Nintendo Switch, PlayStation 5, and Xbox with <a href="https://defold.com/2026/10/12/Defold-adds-support-for-Microsoft-Xbox/">Defold’s console support</a>. Each platform requires developer approval and SDK access.</p>
+          </div>
+          <div class="platform-card lit">
+            <div class="platform-tag holo-text">Desktop</div>
+            <h3>macOS, Windows &amp; Linux</h3>
+            <p>Package native desktop games for macOS, Windows, and Linux. ThreeFold’s desktop verification has been exercised on Apple Silicon.</p>
+          </div>
+          <div class="platform-card lit">
+            <div class="platform-tag holo-text">Mobile</div>
+            <h3>iOS &amp; Android</h3>
+            <p>Build native apps with Defold. Configure signing, device testing, and store distribution for each platform.</p>
+          </div>
+          <div class="platform-card lit">
+            <div class="platform-tag holo-text">Web</div>
+            <h3>HTML5 / WebAssembly</h3>
+            <p>Run the WebAssembly bundle in a browser with JavaScript loading code and WebGL rendering. Use ThreeFold to test it in headless Chromium.</p>
+          </div>
+        </div>
+
+        <div class="defold-pillars">
+          <div class="pillar-card">
+            <h4>Native C++ engine</h4>
+            <p>Defold runs the Lua compiled from your TypeScript gameplay scripts. Three.js and Node.js stay in your development tools.</p>
+          </div>
+          <div class="pillar-card">
+            <h4>Zero royalties, zero seat fees</h4>
+            <p>ThreeFold uses the MIT license. The <a href="https://defold.com/license/">Defold license</a> allows commercial games without engine royalties or per-seat fees.</p>
+          </div>
+          <div class="pillar-card">
+            <h4>Extensible with native code</h4>
+            <p>Integrate platform services such as achievements through Defold native extensions. Choose an extension that supports your target platforms.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Room quickstart workbench -->
+    <section class="section" id="workbench">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Code &amp; Proof Side by Side</div>
+          <h2>Write the scene, script, and tour in one loop</h2>
+          <p>After <a href="docs.html#getting-started">setup</a>, run <code>threefold init demo --quickstart room</code>, then <code>cd demo &amp;&amp; npm install</code>. The tabs show both source files and the tour from the scene. The output is a recorded excerpt from this example.</p>
+        </div>
+
+        <div class="workbench">
+          <div class="wb-editor">
+            <div class="wb-tabbar">
+              <div class="wb-tabs">
+                <button class="code-tab active" data-code="world">scenes/main.js</button>
+                <button class="code-tab" data-code="script">scripts/lamp.ts</button>
+                <button class="code-tab" data-code="tour">tours.default</button>
+              </div>
+              <button class="copy-btn" id="split-copy-btn">Copy</button>
+            </div>
+            <div class="code-body" id="split-code-body"></div>
+          </div>
+
+          <div class="wb-proof">
+            <div class="wb-proof-head">
+              <span id="wb-proof-title">threefold validate scenes/main.js</span>
+              <span class="stamp">EXIT 0</span>
+            </div>
+            <div class="wb-proof-body" id="wb-proof-body"></div>
+            <div class="wb-proof-note" id="wb-proof-note"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agent Integration -->
+    <section class="section" id="agents">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Use Outside This Repository</div>
+          <h2>Three ways coding agents learn ThreeFold</h2>
+          <p><a href="docs.html#getting-started">Set up the SDK and link the CLI</a> first. Each new game links to that checkout, so keep it in place.</p>
+        </div>
+
+        <div class="agent-grid">
+          <div class="agent-card lit">
+            <div>
+              <div class="agent-tag">01 · Recommended</div>
+              <h3>Standalone Project</h3>
+              <p>Scaffolds a complete game directory with starter scene, TypeScript script, tour, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, and <code>.agents/skills/threefold/SKILL.md</code>.</p>
+            </div>
+            <div class="inline-cmd">
+              <code>threefold init ~/my-game</code>
+              <button class="copy-btn">Copy</button>
+            </div>
+          </div>
+
+          <div class="agent-card lit">
+            <div>
+              <div class="agent-tag">02 · Global Skill</div>
+              <h3>Portable Agent Skill</h3>
+              <p>Install the skill in <code>~/.agents/skills/threefold/</code>. Add <code>--claude</code> for <code>~/.claude/skills/threefold/</code>.</p>
+            </div>
+            <div class="inline-cmd">
+              <code>threefold skill install</code>
+              <button class="copy-btn">Copy</button>
+            </div>
+          </div>
+
+          <div class="agent-card lit">
+            <div>
+              <div class="agent-tag">03 · Discovery</div>
+              <h3>CLI JSON &amp; llms.txt</h3>
+              <p>Use <code>--json</code> with discovery commands like <code>list assets</code> and <code>describe</code>. Query live metadata schemas or read <a href="llms.txt"><code>llms.txt</code></a> over HTTP.</p>
+            </div>
+            <div class="inline-cmd">
+              <code>threefold schema metadata</code>
+              <button class="copy-btn">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities Matrix -->
+    <section class="section">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">What Is Implemented</div>
+          <h2>Engineered for real shipping games</h2>
+          <p>Run <code>bin/threefold test</code> for the automated suite. Use <a href="docs.html#verification">renders, tours, and comparisons</a> to check your own scenes.</p>
+        </div>
+
+        <div class="cap-grid">
+          <div class="cap-card lit">
+            <div class="cap-cat holo-text">World &amp; Geometry</div>
+            <ul class="cap-list">
+              <li><strong>Builder &amp; Primitives:</strong> nestable local frames, bevelled boxes, walls, rods, wires, extrusions, plus native Points, Lines &amp; Sprites.</li>
+              <li><strong>glTF / GLB:</strong> GLTFLoader import + <code>threefold normalize</code> validator.</li>
+              <li><strong>UV Projections:</strong> opt-in <code>box</code> (wood grain) and <code>world</code> (brick/tile) UVs.</li>
+              <li><strong>Functional Contracts:</strong> swappable graybox/final visuals for doors, drawers, cabinets, items.</li>
+            </ul>
+          </div>
+
+          <div class="cap-card lit">
+            <div class="cap-cat holo-text">Rendering &amp; Lighting</div>
+            <ul class="cap-list">
+              <li><strong>Forward PBR:</strong> GGX shading, ACES tone mapping, normal/bump/ORM/displacement maps.</li>
+              <li><strong>Clustered Light Grid:</strong> point &amp; spot lights in a 3D world grid (up to 128 per cell).</li>
+              <li><strong>Shadows, Foliage &amp; Weather:</strong> 2048² PCF sun shadows by default, optional flashlight shadows, <code>DoubleSide</code> materials, foliage wind, <code>thinTransmission</code>, and <code>rainExposure</code>.</li>
+              <li><strong>Light Probes &amp; IBL:</strong> CPU-raytraced L2 SH <code>LightProbeGrid</code> + prefiltered GGX envMaps.</li>
+              <li><strong>Custom Shaders &amp; Passes:</strong> <code>ShaderMaterial</code> GLSL translated as written, plus declared render passes for shadow maps, HDR targets and post-processing.</li>
+            </ul>
+          </div>
+
+          <div class="cap-card lit">
+            <div class="cap-cat holo-text">Motion, Audio &amp; Viewmodels</div>
+            <ul class="cap-list">
+              <li><strong>Animation &amp; Rigs:</strong> 30 Hz AnimationClip sampling + <code>rig.bake()</code> with runtime events.</li>
+              <li><strong>GPU Skinning &amp; Morphs:</strong> up to 64 bones and 64 morph targets on GPU.</li>
+              <li><strong>First-Person Viewmodels:</strong> depth-cleared camera-space groups with live lights.</li>
+              <li><strong>Positional Sound:</strong> 16-bit PCM WAV and Ogg Vorbis emitters with distance rolloff and stereo pan.</li>
+            </ul>
+          </div>
+
+          <div class="cap-card lit">
+            <div class="cap-cat holo-text">TypeScript Gameplay</div>
+            <ul class="cap-list">
+              <li><strong>TypeScript → Lua 5.1:</strong> type-checked against <code>@ts-defold/types</code> at build time.</li>
+              <li><strong>defineScript &amp; Components:</strong> typed props, persistence, messaging, <code>setUniform</code>, lights, animation, sound, plus <code>buildComponents</code> for project-owned Defold collections.</li>
+              <li><strong>Standard Library:</strong> player, hinge, slider, collectible, switch, button, inspectable, inventory, lock, moving, clearance, grid-ray, arc-length, stick.</li>
+              <li><strong>Post-FX &amp; GUI:</strong> optional Defold render passes for SSAO, selective depth of field, bloom, and grading. Author the GUI in Defold.</li>
+            </ul>
+          </div>
+
+          <div class="cap-card lit">
+            <div class="cap-cat holo-text">Playtest &amp; Visual Proof</div>
+            <ul class="cap-list">
+              <li><strong>Headless &amp; Native Runs:</strong> HTML5 captures in headless Chromium plus native macOS desktop bundles (<code>--target native</code>).</li>
+              <li><strong>Visual Diffs:</strong> Three.js vs Defold HTML slider report with threshold gates.</li>
+              <li><strong>Scripted Tours:</strong> walk, look, use, real input, reload, and state/event assertions.</li>
+              <li><strong>Frame-Locked Replays:</strong> fixed-step input recording (60 Hz by default) and trace comparison.</li>
+            </ul>
+          </div>
+
+          <div class="cap-card lit">
+            <div class="cap-cat holo-text">Release &amp; Integrity</div>
+            <ul class="cap-list">
+              <li><strong>verify-build:</strong> clean-copy SHA-256 check, workspace path scan, offline HTML5 launch.</li>
+              <li><strong>verify-geometry:</strong> compares mesh triangles before and after batching and checks exported buffers.</li>
+              <li><strong>Evidence:</strong> <code>evidence.json</code> summarizes checks, stale tour results, and gaps.</li>
+              <li><strong>Checkpoints:</strong> resumable verified builds with auto-generated <code>NEXT.md</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing band -->
+    <section class="blueprint-cta">
+      <div class="cta-dots" aria-hidden="true"><div class="dots"></div></div>
+      <div class="container">
+        <img class="cta-knot" src="images/logo.webp" alt="" aria-hidden="true" />
+        <h2>Build and verify native 3D games from the CLI</h2>
+        <p>Create a game from a quickstart or install the portable skill for your coding agent.</p>
+        <div class="cta-row">
+          <a class="btn btn-light" href="docs.html#getting-started">Get Started</a>
+          <a class="btn btn-outline-light" href="docs.html">Read Documentation</a>
+          <a class="btn btn-outline-light" href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn-outline-light mono" href="llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand" href="index.html">
+            <img src="images/logo.webp" width="26" height="26" alt="" aria-hidden="true" />
+            <span>ThreeFold</span>
+          </a>
+          <p>Three.js in, native Defold games out, built and verified by coding agents.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Guides</h5>
+          <ul>
+            <li><a href="docs.html#getting-started">Getting Started</a></li>
+            <li><a href="docs.html#agent-integration">Agent Integration</a></li>
+            <li><a href="docs.html#authoring">Authoring in Three.js</a></li>
+            <li><a href="docs.html#scripting">TypeScript Gameplay</a></li>
+            <li><a href="docs/components.md">Defold Components</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Verification</h5>
+          <ul>
+            <li><a href="docs.html#the-loop">Verification Loop</a></li>
+            <li><a href="docs.html#verification">Tours &amp; Replays</a></li>
+            <li><a href="docs.html#cli">CLI Reference</a></li>
+            <li><a href="docs/diagnostics/README.md">Diagnostics</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>For Agents</h5>
+          <ul>
+            <li><a href="llms.txt">llms.txt</a></li>
+            <li><a href="skills/threefold/SKILL.md">SKILL.md</a></li>
+            <li><a href="AGENTS.md">AGENTS.md</a></li>
+            <li><a href="docs/decisions.md">Design Decisions</a></li>
+            <li><a href="docs/roadmap.md">Roadmap</a></li>
+            <li><a href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>ThreeFold &middot; MIT License</span>
+        <span>Three.js + TypeScript &rarr; Native Defold</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script type="module" src="orb.js"></script>
+</body>
+</html>
