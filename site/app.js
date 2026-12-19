@@ -1,10 +1,10 @@
 // ThreeFold: CLI switcher, code+proof workbench, gallery and the unfolding pipeline.
 
 const TERM_COMMANDS = {
+  setup: 'git clone https://github.com/itsthisjustin/threefold.git && cd threefold && npm install && tools/fetch-bob.sh && npm link',
   quickstart: 'threefold init ~/my-game && cd ~/my-game && npm install',
   skill: 'threefold skill install',
   tour: 'npm run render && npm run tour',
-  verify: 'threefold verify-build scenes/main.js',
 };
 
 const CODE_EXAMPLES = {

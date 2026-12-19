@@ -14,7 +14,7 @@
   <header class="site-header">
     <div class="nav-inner">
       <a class="brand" href="index.html">
-        <img src="images/logo.webp" width="32" height="32" alt="" aria-hidden="true" />
+        <span class="brand-mark" aria-hidden="true"><img src="images/logo.webp" width="32" height="32" alt="" /></span>
         <span>ThreeFold</span>
       </a>
       <nav class="nav-links">
@@ -45,7 +45,6 @@
             <div class="hero-ctas">
               <a class="btn primary" href="#agents">Start a Project</a>
               <a class="docs-link" href="docs.html">Read Docs</a>
-              <a class="docs-link" href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub</a>
             </div>
           </div>
 
@@ -61,16 +60,16 @@
         <!-- Tabbed CLI Bar + Agent Skill Pill -->
         <div class="cli-bar-wrap">
           <div class="term-tabs">
-            <button class="term-tab active" data-term="quickstart">Init Project</button>
-            <button class="term-tab" data-term="skill">Install Skill</button>
-            <button class="term-tab" data-term="tour">Render &amp; Tour</button>
-            <button class="term-tab" data-term="verify">Verify Build</button>
+            <button class="term-tab active" data-term="setup">1. Clone &amp; Link</button>
+            <button class="term-tab" data-term="quickstart">2. Init Project</button>
+            <button class="term-tab" data-term="skill">3. Install Skill</button>
+            <button class="term-tab" data-term="tour">4. Render &amp; Tour</button>
           </div>
           <div class="term-window">
             <div class="term-body">
               <div class="term-cmd-wrap">
                 <span class="term-prompt">$</span>
-                <span id="term-cmd">threefold init ~/my-game &amp;&amp; cd ~/my-game &amp;&amp; npm install</span><span class="term-cursor"></span>
+                <span id="term-cmd">git clone https://github.com/itsthisjustin/threefold.git &amp;&amp; cd threefold &amp;&amp; npm install &amp;&amp; tools/fetch-bob.sh &amp;&amp; npm link</span><span class="term-cursor"></span>
               </div>
               <button class="term-copy" id="term-copy">Copy</button>
             </div>
@@ -91,7 +90,7 @@
         <div class="sec-head">
           <div class="sec-kicker">Made With ThreeFold</div>
           <h2>See what's possible in ThreeFold</h2>
-          <p>Explore five games. Four have playable SDK quickstarts. Cozy Railways is a showcase only.</p>
+          <p>From top-down strategy and first-person mystery to arcade shooters and 2.5D platformers, authored in Three.js and compiled to Defold.</p>
         </div>
 
         <div class="gallery-stage lit">
@@ -253,9 +252,20 @@
     <section class="section" id="agents">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker">Use Outside This Repository</div>
+          <div class="sec-kicker">Get Started</div>
           <h2>Three ways coding agents learn ThreeFold</h2>
-          <p><a href="docs.html#getting-started">Set up the SDK and link the CLI</a> first. Each new game links to that checkout, so keep it in place.</p>
+          <p>Clone the <a href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub repository</a> and link the CLI first, then scaffold a project or install the skill.</p>
+        </div>
+
+        <div class="agent-prereq lit">
+          <div class="agent-prereq-text">
+            <div class="agent-tag">Prerequisite · One-Time SDK Setup</div>
+            <p>Install from a local <a href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub checkout</a> (requires Node 23.6+ and Java 25+; see <a href="docs.html#getting-started">Getting Started</a>). Keep the checkout in place so new games can link to it.</p>
+          </div>
+          <div class="inline-cmd">
+            <code>git clone https://github.com/itsthisjustin/threefold.git &amp;&amp; cd threefold &amp;&amp; npm install &amp;&amp; tools/fetch-bob.sh &amp;&amp; npm link</code>
+            <button class="copy-btn">Copy</button>
+          </div>
         </div>
 
         <div class="agent-grid">

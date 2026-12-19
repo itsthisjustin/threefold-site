@@ -111,23 +111,42 @@ header.site-header {
   letter-spacing: -0.02em;
 }
 .brand:hover { text-decoration: none; }
-.brand img {
-  display: block;
-  filter: saturate(1.4) brightness(1.1);
-  animation: brand-turn 22s ease-in-out infinite, brand-shift 16s linear infinite;
+.brand-mark {
+  position: relative;
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  isolation: isolate;
+  animation: brand-turn 22s ease-in-out infinite;
   transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.brand:hover img {
-  animation-play-state: paused, running;
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: grayscale(1) brightness(1.55) contrast(1.1);
+}
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--holo) 0 0 / 200% 100%;
+  -webkit-mask: url("images/logo.webp") center / contain no-repeat;
+  mask: url("images/logo.webp") center / contain no-repeat;
+  mix-blend-mode: multiply;
+  animation: holo-drift 10s linear infinite;
+  pointer-events: none;
+}
+.brand:hover .brand-mark {
+  animation-play-state: paused;
   transform: rotate(120deg);
+}
+.brand img {
+  display: block;
 }
 @keyframes brand-turn {
   0%, 100% { transform: rotate(-7deg) scale(1); }
   50% { transform: rotate(9deg) scale(1.04); }
-}
-@keyframes brand-shift {
-  from { filter: saturate(1.4) brightness(1.1) hue-rotate(0deg); }
-  to { filter: saturate(1.4) brightness(1.1) hue-rotate(360deg); }
 }
 nav.nav-links { display: flex; align-items: center; gap: 4px; font-size: 0.9rem; }
 nav.nav-links a { color: var(--text-2); font-weight: 450; padding: 6px 12px; border-radius: 8px; }
@@ -631,6 +650,20 @@ nav.nav-links a.active { color: var(--text); background: rgba(255, 255, 255, 0.0
 .pillar-card p { margin: 0; font-size: 0.86rem; color: var(--text-2); line-height: 1.55; }
 
 /* Agent cards */
+.agent-prereq {
+  position: relative;
+  border-radius: 16px;
+  padding: 22px 26px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.agent-prereq.lit::before { opacity: 0.45; transition: opacity 0.3s ease; }
+.agent-prereq.lit:hover::before { opacity: 0.9; }
+.agent-prereq .agent-tag { margin-bottom: 6px; }
+.agent-prereq p { margin: 0; font-size: 0.92rem; color: var(--text-2); }
+.agent-prereq p a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .agent-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .agent-card {
   position: relative;
