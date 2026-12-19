@@ -116,7 +116,7 @@ try {
   await page.click('#roll');
   await page.locator('#viewport[data-error]').waitFor({timeout:8000});
   const interrupted = await page.locator('#command').innerText();
-  for (const id of ['model','pin','png','sheet']) assert.ok(await page.isDisabled('#'+id));
+  for (const id of ['model','pin','png','sheet','plan']) assert.ok(await page.isDisabled('#'+id));
   await page.click('#loading button'); await ready();
   assert.equal(await page.locator('#command').innerText(), interrupted);
   assert.notEqual(await page.locator('#command').innerText(), initial);
@@ -138,6 +138,14 @@ try {
   assert.equal(await page.locator('#command').innerText(), settings);
   assert.equal(fs.readFileSync(await download('model')).subarray(0,4).toString(), 'glTF');
   assert.equal(fs.readFileSync(await download('png')).subarray(1,4).toString(), 'PNG');
+  await page.selectOption('#library', 'gen.interior');
+  await ready();
+  assert.equal(await page.locator('#assignments select').count(),4);
+  await page.locator('#assignments select').first().selectOption('kitchen');
+  await ready();
+  const plan = JSON.parse(fs.readFileSync(await download('plan'),'utf8'));
+  assert.equal(plan.levels[0].rooms[0].kind,'kitchen');
+  assert.match(await page.textContent('#command'), /threefold render gen.interior/);
   await page.selectOption('#library', 'gen.sprites');
   await ready();
   const atlas = fs.readFileSync(await download('sheet'));

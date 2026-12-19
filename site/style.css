@@ -902,6 +902,11 @@ footer.site-footer:has(.bare) { padding: 28px 0; }
 .generator-card > span {display:flex;justify-content:space-between;align-items:center;padding:16px 18px;font-size:1rem;font-weight:550;letter-spacing:-.015em}
 .generator-card > span > span {color:var(--teal)}
 .generator-card:hover {text-decoration:none;border-color:var(--teal);color:var(--text)}
+@media (min-width:721px) {
+  .interior-card {grid-column:1 / -1;display:flex;align-items:center}
+  .interior-card img {width:50%}
+  .interior-card > span {flex:1;font-size:clamp(1.25rem,3vw,2.25rem);padding:4%}
+}
 .generator-links {display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px}
 .docs-figure {width:100%;height:auto;display:block;border-radius:12px;margin:1.25rem 0}
 @media (max-width:720px) {
