@@ -1,6 +1,7 @@
 // The public Studio runs the same generator modules as the CLI. Limit the
 // static bundle to browser code, public docs and registered artwork.
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripTypeScriptTypes } from 'node:module';
@@ -34,10 +35,19 @@ async function writeSite(dest) {
 
   const imports = {
     three: '/vendor/three.module.js',
-    '@dgreenheck/three-pinata': '/vendor/three-pinata.es.js',
     'three/addons/': '/vendor/addons/',
     'threefold/authoring': '/packages/authoring/index.mjs',
   };
+  // Reference the authors' published builds. Do not mirror their code,
+  // presets or texture directories in the site or the SDK repository.
+  const integrity = {};
+  for (const name of ['@dgreenheck/ez-tree', '@dgreenheck/three-pinata']) {
+    const { version, module } = JSON.parse(read('node_modules/' + name + '/package.json'));
+    const url = new URL(module, `https://cdn.jsdelivr.net/npm/${name}@${version}/`).href;
+    imports[name] = url;
+    const file = path.join(root, 'node_modules', name, module);
+    integrity[url] = 'sha384-' + createHash('sha384').update(fs.readFileSync(file)).digest('base64');
+  }
   for (const name of ['controls/OrbitControls', 'geometries/RoundedBoxGeometry',
     'loaders/GLTFLoader', 'utils/BufferGeometryUtils', 'utils/SkeletonUtils', 'exporters/GLTFExporter'])
     copy('node_modules/three/examples/jsm/' + name + '.js', 'vendor/addons/' + name + '.js');
@@ -46,10 +56,6 @@ async function writeSite(dest) {
   for (const name of ['scene/ao','scene/uv','compiler/ao','compiler/lighting','compiler/lightgrid'])
     copy('packages/' + name + '.mjs');
   copy('stdlib/flashlight.mjs');
-  copy('node_modules/@dgreenheck/three-pinata/build/three-pinata.es.js', 'vendor/three-pinata.es.js');
-  copy('node_modules/@dgreenheck/three-pinata/LICENSE', 'vendor/three-pinata-LICENSE.txt');
-  const trees = 'packages/generators/vendor/ez-tree';
-  fs.cpSync(path.join(root, trees), path.join(dest, trees), { recursive: true });
   for (const file of fs.readdirSync(path.join(root, 'packages/generators'))) {
     if (file === 'catalog.mjs' || !file.endsWith('.mjs')) continue;
     copy('packages/generators/' + file);
@@ -61,7 +67,7 @@ async function writeSite(dest) {
     imports['threefold/stdlib/' + name] = '/' + target;
   }
   const html = read(base + 'index.html').replace(/<script type="importmap">[^]*?<\/script>/,
-    '<script type="importmap">' + JSON.stringify({ imports }) + '</script>');
+    '<script type="importmap">' + JSON.stringify({ imports, integrity }) + '</script>');
   write('preview.html', html);
   const catalog = entries.map(({ file, ...entry }) => {
     const rel = path.relative(root, file).split(path.sep).join('/');

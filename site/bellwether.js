@@ -89,7 +89,7 @@ const details = [
   ['scullery', 'Hotel kitchen'],
   ['bridge', 'Bridge entrance'],
   ['headboard', 'Bedside lights'],
-  ['bedside', 'The guest’s side'],
+  ['bedside', 'Nightstand detail'],
   ['willow', 'Willow Street', 'outside'],
   ['saloon', 'Cracked screen', 'outside'],
   ['avenue', 'Autumn canopy', 'outside'],

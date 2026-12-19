@@ -906,6 +906,8 @@ footer.site-footer:has(.bare) { padding: 28px 0; }
   .generator-card {grid-column:span 2}
   .generator-card.featured-art {grid-column:span 3}
 }
+.generator-credit {color:var(--text-2);font-size:.94rem;line-height:1.6;margin:22px 0 0}
+.generator-credit a {white-space:nowrap}
 .generator-links {display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px}
 .docs-figure {width:100%;height:auto;display:block;border-radius:12px;margin:1.25rem 0}
 @media (max-width:720px) {

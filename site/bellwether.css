@@ -425,8 +425,9 @@ dialog h2 {
 #van {
   margin-top: 24px;
 }
-#street {
-  scroll-margin-top: 30px;
+#street,
+#van {
+  scroll-margin-top: 80px;
 }
 #street p a {
   color: var(--gold);

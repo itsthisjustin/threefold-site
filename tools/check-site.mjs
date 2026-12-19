@@ -14,9 +14,25 @@ const browser = await launch();
 const server = await serve([['/', dest]]);
 const origin = 'http://127.0.0.1:' + server.address().port;
 const catalog = JSON.parse(fs.readFileSync(path.join(dest,'api/studio.json')));
+const { imports, integrity } = JSON.parse(fs.readFileSync(path.join(dest,'preview.html'),'utf8')
+  .match(/<script type="importmap">([^]*?)<\/script>/)[1]);
+for (const file of ['packages/generators/vendor/ez-tree', 'vendor/three-pinata.es.js', 'node_modules']) {
+  assert(!fs.existsSync(path.join(dest,file)), 'Do not ship copies of upstream generators: ' + file);
+}
 const local = new Set();
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' });
+  for (const name of ['@dgreenheck/ez-tree','@dgreenheck/three-pinata']) {
+    const url = imports[name];
+    assert(url.startsWith('https://cdn.jsdelivr.net/npm/' + name + '@'));
+    assert.match(integrity[url], /^sha384-/);
+    // Keep the check runnable offline. CI exercises the exact files installed
+    // by npm. SITE_CDN=live also verifies the public endpoints and CORS.
+    if (process.env.SITE_CDN !== 'live') await page.route(url, route => route.fulfill({
+      path: fileURLToPath(import.meta.resolve(name)), contentType: 'application/javascript',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+    }));
+  }
   page.on('pageerror', e => issues.push(e.message));
   page.on('response', r => { if (r.status() >= 400) issues.push(r.status() + ' ' + r.url()); });
   const visit = async route => {
@@ -151,8 +167,20 @@ try {
       const gltf = JSON.parse(model.subarray(20,20+model.readUInt32LE(12)).toString());
       assert(!gltf.nodes.some(node => node.name?.startsWith('stage')), 'Keep preview lighting and ground out of exports');
       if (key !== 'gen.vehicle') {
-        assert.match(await page.locator('#description a').innerText(), /Daniel Greenheck/);
+        const repo = key === 'gen.tree' ? 'ez-tree' : 'three-pinata';
+        const source = 'https://github.com/dgreenheck/' + repo;
+        assert.match(await page.locator('#credit a').first().innerText(), /Daniel Greenheck/);
+        assert.equal(await page.locator('#credit a').first().getAttribute('href'), source);
+        assert.equal(await page.locator('#credit a').last().getAttribute('href'), source + '/blob/main/LICENSE');
         assert(gltf.nodes.some(node => node.extras?.credit?.includes('Daniel Greenheck')));
+      }
+      if (key === 'gen.vehicle') {
+        assert(await page.locator('#credit').isHidden());
+        await page.selectOption('#param-condition','wrecked');
+        await ready();
+        assert.match(await page.locator('#credit a').first().innerText(), /Three Piñata by Daniel Greenheck/);
+        await page.click('#undo');
+        await ready();
       }
       if (key === 'gen.tree') {
         assert(gltf.images.length >= 3);
@@ -167,6 +195,22 @@ try {
           const { animations } = await api.run({ cmd:'state' });
           return animations.impact?.time > 0;
         }, null, { timeout: 10000 });
+        const before = page.url();
+        const box = await page.locator('#screen iframe').boundingBox();
+        const x = box.x + box.width / 2, y = box.y + box.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + 20, y + 15, { steps: 4 });
+        await page.mouse.up();
+        assert.equal(page.url(), before, 'orbiting should not change the fracture recipe');
+        await page.mouse.click(x - box.width * 0.1, y - box.height * 0.1);
+        await page.waitForFunction(previous => location.href !== previous, before, { timeout: 5000 });
+        await ready();
+        const plan = JSON.parse(fs.readFileSync(await download('plan')));
+        assert(plan.impactX < 0 && plan.impactY > 0);
+        await page.click('#undo');
+        await ready();
+        assert.equal(page.url(), before);
       }
     }
     console.log(query.get('item'), await page.textContent('#stats'));
