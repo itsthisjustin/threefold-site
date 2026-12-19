@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const termCmd = document.getElementById('term-cmd');
   const termTabs = document.querySelectorAll('.term-tab');
   const termCopy = document.getElementById('term-copy');
-  let activeTerm = 'quickstart';
+  let activeTerm = 'setup';
 
   termTabs.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -235,26 +235,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const mainDesc = document.getElementById('gallery-desc');
   const mainCmd = document.getElementById('gallery-cmd');
   const thumbs = document.querySelectorAll('.thumb-btn');
-  const video = document.getElementById('gallery-video');
-  const play = document.getElementById('gallery-play');
-
-  play?.addEventListener('click', (event) => {
-    if (video.error || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    if (!video.src) video.src = play.href;
-    mainImg.hidden = play.hidden = true;
-    video.hidden = false;
-    video.focus({ preventScroll: true });
-    video.scrollIntoView({ block: 'nearest' });
-    // Native controls stay usable when the browser requires another gesture.
-    video.play().catch(() => {});
-  });
-
-  video?.addEventListener('error', () => {
-    if (video.hidden) return;
-    video.hidden = true;
-    mainImg.hidden = play.hidden = false;
-  });
 
   thumbs.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -265,20 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (mainImg) { mainImg.src = btn.dataset.src; mainImg.alt = btn.dataset.title; }
       if (mainTitle) mainTitle.textContent = btn.dataset.title;
       if (mainDesc) mainDesc.textContent = btn.dataset.desc;
-      if (video && play) {
-        video.pause();
-        video.hidden = true;
-        video.removeAttribute('src');
-        video.load();
-        video.setAttribute('aria-label', btn.dataset.title + ' gameplay');
-        play.href = btn.dataset.video;
-        mainImg.hidden = false;
-        play.hidden = !btn.dataset.video;
-      }
-      if (mainCmd) {
-        mainCmd.hidden = !btn.dataset.cmd;
-        mainCmd.textContent = btn.dataset.cmd || '';
-      }
+      if (mainCmd) mainCmd.textContent = btn.dataset.cmd || '';
     });
   });
 
