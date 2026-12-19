@@ -7,7 +7,7 @@ ThreeFold compiles Three.js worlds (geometry, PBR materials, clustered point/spo
 
 Three.js, Node, and TypeScript are development tools only. Use Defold to package and test releases on desktop, mobile, web, and consoles. Console builds require platform approval and SDK access.
 
-Run threefold build from the game root with threefold.config.ts for a native release or add --target html5 for web. See docs/components.md for project settings.
+Run threefold build from the game root with threefold.config.ts for a native release or add --target html5 for web. Opt-in post-processing (`effects`: `scale`, `ao`, `bloom`, `grade`, `blur`, `sky`, `bodycam`) installs only the selected passes and samplers. Custom `main` and `buildComponents` scripts can import `setCamera` (with `exposure` and `ortho`) and `setSpotlight` from `threefold/runtime`. See docs/components.md for project settings.
 
 Write game behavior in TypeScript, including UI, input, saves and camera logic. Attach scene scripts and check the `scripts` list in `threefold validate <scene> --json`, or use `buildComponents` from `threefold/components` for projects with their own Defold collection (see `docs/components.md`). Keep Lua and renderer implementation in the SDK. Flag missing capabilities instead of building a separate Defold host for the game.
 
