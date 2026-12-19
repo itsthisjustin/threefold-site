@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Inside Bellwether · ThreeFold</title>
+  <meta name="description" content="Compare thirteen furnished rooms and the recovery van in Bellwether. Drag through matched captures from the native Defold game on macOS.">
+  <link rel="canonical" href="https://threefold.build/bellwether">
+  <meta property="og:url" content="https://threefold.build/bellwether">
+  <meta property="og:title" content="Inside Bellwether · ThreeFold">
+  <meta property="og:description" content="Explore the hotel, hospital and houses on Willow Street. Drag to see how the rooms changed.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://threefold.build/images/bellwether/suite-201.webp">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="Suite 201 at the Kingfisher Hotel in Bellwether">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="bellwether.css">
+  <script src="bellwether.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="brand-mark"><img src="images/logo.webp" width="32" height="32" alt=""></span>ThreeFold</a>
+    <nav>
+      <a class="studio" href="studio.html#item=gen.interior">Open Studio ↗</a>
+      <button class="btn sm" id="copy" aria-live="polite">Copy link</button>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <div class="lead">
+    <div>
+      <div class="eyebrow">Native Defold <span>/</span> macOS</div>
+      <h1>Inside Bellwether</h1>
+    </div>
+    <p>Drag the divider to furnish each room. Choose First pass to compare the earlier layouts and finishes.</p>
+  </div>
+  <section aria-label="Before and after">
+    <div class="row">
+      <div class="room" aria-live="polite"><span id="site">Kingfisher Hotel</span><h2 id="room">Suite 201</h2></div>
+      <div class="mode" role="group" aria-label="Compare against">
+        <button aria-pressed="true" id="original">Original</button>
+        <button aria-pressed="false" id="first">First pass</button>
+      </div>
+      <nav aria-label="Room selection">
+        <button id="prev" aria-label="Previous room">←</button>
+        <span id="count">01 / 13</span>
+        <button id="next" aria-label="Next room">→</button>
+      </nav>
+    </div>
+    <div id="frame" class="comparison">
+      <img id="after" width="1280" height="720" alt="Furnished hotel suite" src="images/bellwether/suite-201.webp" fetchpriority="high">
+      <img id="before" class="earlier" width="1280" height="720" alt="Original hotel suite" src="images/bellwether/suite-201-original.webp" fetchpriority="high">
+      <span class="label" id="leftLabel">Original</span>
+      <span class="label" id="rightLabel">Final</span>
+      <div id="bar" class="divider" aria-hidden="true"><b>↔</b></div>
+      <input id="split" type="range" aria-label="Show more of the earlier room" min="0" max="100" value="34">
+    </div>
+    <p id="caption" aria-live="polite">Both nightstands sit against the headboard wall. Clear aisles lead to either side of the bed.</p>
+    <div id="scenes" aria-label="Choose a room" role="group"></div>
+  </section>
+  <article>
+    <div class="eyebrow">ThreeFold Studio <span>/</span> Building interiors</div>
+    <h2>One town, different lives</h2>
+    <p>At No. 46, someone packed a suitcase and left the camera behind. At St Anne, charts and visitors’ chairs sit within reach of the beds. Bellwether uses ThreeFold’s interior generator to place furniture and personal belongings around existing doors, stairs and mission objects. Hand-placed details tie each room to its residents.</p>
+    <p>These are matched views from the full game on Apple Silicon. Studio opens a separate building you can edit, furnish and export.</p>
+    <div class="links"><a class="btn primary" href="studio.html#item=gen.interior&amp;params=%7B%22floors%22%3A2%7D">Furnish a building</a><a href="docs/generators.html#furnish-a-building">Use it in code ↗</a></div>
+  </article>
+  <section aria-label="Detail views">
+    <h2>Inside the rooms</h2>
+    <div id="photos" class="photos"></div>
+  </section>
+  <article id="street">
+    <div class="eyebrow">Willow Street <span>/</span> Unit 07</div>
+    <h2>Back at the depot</h2>
+    <p>Drag across the recovery van to see how the new body panels, glazing, wheels and lettering fit the same parking space. The vehicle generator also places thirteen abandoned cars and trucks along Bellwether’s roads.</p>
+    <div id="van" class="comparison">
+      <img width="1280" height="720" loading="lazy" alt="Rebuilt recovery van" src="images/bellwether/recovery.webp">
+      <img width="1280" height="720" loading="lazy" class="earlier" alt="Original recovery van" src="images/bellwether/recovery-original.webp">
+      <span class="label">Original</span><span class="label">Final</span>
+      <div class="divider" aria-hidden="true"><b>↔</b></div>
+      <input id="vanSplit" type="range" aria-label="Show more of the original van" min="0" max="100" value="34">
+    </div>
+    <p>Daniel Greenheck’s <a href="https://github.com/dgreenheck/ez-tree">EZ Tree</a> grows the roadside oaks, ash trees, aspens and pines. His <a href="https://github.com/dgreenheck/three-pinata">Three Piñata</a> cuts damaged headlamp lenses into individual pieces. ThreeFold turns both into geometry at build time.</p>
+    <div class="links"><a class="btn primary" href="studio.html#item=gen.vehicle&amp;params=%7B%22seed%22%3A6%2C%22lettering%22%3A%22BELLWETHER%22%2C%22wear%22%3A0.42%7D">Build Unit 07</a><a href="studio.html#item=gen.tree">Grow a tree ↗</a><a href="studio.html#item=gen.fracture">Break a panel ↗</a></div>
+  </article>
+  <section aria-label="Exterior views">
+    <h2>On the street</h2>
+    <div id="outside" class="photos"></div>
+  </section>
+</main>
+<dialog id="zoom" aria-labelledby="which">
+  <img id="large" alt="">
+  <div class="row"><h2 id="which"></h2>
+    <nav><button id="back" aria-label="Previous photo">←</button><button id="forward" aria-label="Next photo">→</button><button id="close" aria-label="Close">×</button></nav>
+  </div>
+</dialog>
+</body>
+</html>

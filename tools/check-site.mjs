@@ -28,7 +28,7 @@ try {
   const guides = fs.readdirSync(path.join(dest,'docs'),{recursive:true})
     .filter(file=>file.endsWith('.html')).map(file=>'/docs/'+file.split(path.sep).join('/'));
   assert.ok(guides.includes('/docs/starters.html') && guides.includes('/docs/scripting.html'));
-  for (const route of ['/index.html','/docs.html','/manhattan.html',...guides]) {
+  for (const route of ['/index.html','/docs.html','/manhattan.html','/bellwether.html',...guides]) {
     await visit(route);
     for (const url of await page.locator('a[href]').evaluateAll(as => as.map(a => a.href))) {
       if (!url.startsWith(origin + '/')) continue;
@@ -48,6 +48,44 @@ try {
   assert.match(await page.locator('#left img').getAttribute('src'), /previous\.png$/);
   await page.locator('#split').press('End');
   assert.equal(await page.locator('#frame').evaluate(el => el.style.getPropertyValue('--split')), '100%');
+  await visit('/bellwether.html');
+  const matched = async () => {
+    await page.waitForSelector('#frame[aria-busy="false"]');
+    const [after, before] = await page.locator('#frame img').evaluateAll(async images => {
+      await Promise.all(images.map(img => img.decode()));
+      return images.map(img => img.src.split('/').pop());
+    });
+    assert.equal(after, before.replace(/-(original|first)\.webp$/, '.webp'));
+    return before;
+  };
+  assert.equal(await matched(), 'suite-201-original.webp');
+  await page.screenshot({path:path.join(out,'bellwether.png')});
+  assert.equal(await page.locator('#scenes button').count(),13);
+  for (const room of await page.locator('#scenes button').all()) {
+    await room.click();
+    assert.match(await matched(), /-original\.webp$/);
+    await page.click('#first');
+    assert.match(await matched(), /-first\.webp$/);
+    await page.click('#original');
+  }
+  await page.click('#next');
+  assert.equal(await matched(),'suite-201-original.webp');
+  await page.locator('#split').press('End');
+  assert.equal(await page.locator('#frame').evaluate(el => el.style.getPropertyValue('--split')), '100%');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#vanSplit').press('Home');
+  assert.equal(await page.locator('#van').evaluate(el => el.style.getPropertyValue('--split')), '0%');
+  assert.equal(await page.locator('#outside button').count(),8);
+  await visit('/bellwether.html#ward/first');
+  assert.equal(await matched(),'ward-first.webp');
+  await page.screenshot({path:path.join(out,'bellwether-mobile.png')});
+  await page.locator('#photos img').evaluateAll(imgs => Promise.all(imgs.map(img => {img.loading='eager';return img.decode();})));
+  await page.locator('#photos button').first().click();
+  await page.click('#forward');
+  assert.equal(await page.locator('#which').textContent(),'Suite 201');
+  await page.keyboard.press('Escape');
+  assert.ok(!(await page.isVisible('#zoom')));
+  await page.setViewportSize({ width: 1440, height: 960 });
   await visit('/');
   for (const btn of await page.locator('[data-term]').all()) {
     await btn.click();
@@ -93,12 +131,44 @@ try {
     assert.equal(await page.locator('#screen iframe').count(), 1);
     assert.match(await page.locator('#stats').textContent(), /[1-9].*triangles/);
   };
+  const download = async id => {
+    const [result] = await Promise.all([page.waitForEvent('download'), page.click('#' + id)]);
+    const file = path.join(out, result.suggestedFilename());
+    await result.saveAs(file);
+    return file;
+  };
   for (const link of links) {
     const query = new URLSearchParams(new URL(link, origin).hash.slice(1));
     await visit('/' + link);
     await page.waitForFunction(key => document.getElementById('library').value === key, query.get('item'));
     await ready();
     assert.equal(await page.locator('#library').inputValue(), query.get('item'));
+    const key = query.get('item');
+    if (['gen.tree', 'gen.vehicle', 'gen.fracture'].includes(key)) {
+      await page.screenshot({path:path.join(out,key+'.png'), fullPage:true});
+      const model = fs.readFileSync(await download('model'));
+      assert.equal(model.subarray(0,4).toString(), 'glTF');
+      const gltf = JSON.parse(model.subarray(20,20+model.readUInt32LE(12)).toString());
+      assert(!gltf.nodes.some(node => node.name?.startsWith('stage')), 'Keep preview lighting and ground out of exports');
+      if (key !== 'gen.vehicle') {
+        assert.match(await page.locator('#description a').innerText(), /Daniel Greenheck/);
+        assert(gltf.nodes.some(node => node.extras?.credit?.includes('Daniel Greenheck')));
+      }
+      if (key === 'gen.tree') {
+        assert(gltf.images.length >= 3);
+        assert(gltf.materials.some(mat => mat.alphaMode === 'MASK' && mat.doubleSided));
+      }
+      if (key === 'gen.fracture') {
+        assert.equal(gltf.animations[0].name, 'impact');
+        assert(gltf.animations[0].channels.length >= 8);
+        await page.click('#replay');
+        await page.waitForFunction(async () => {
+          const api = document.querySelector('#screen iframe').contentWindow.threefold;
+          const { animations } = await api.run({ cmd:'state' });
+          return animations.impact?.time > 0;
+        }, null, { timeout: 10000 });
+      }
+    }
     console.log(query.get('item'), await page.textContent('#stats'));
     const params = JSON.parse(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('params'));
     for (const [key, val] of Object.entries(JSON.parse(query.get('params')))) assert.equal(params[key], val);
@@ -125,12 +195,6 @@ try {
   await page.click('#mix'); await ready();
   await page.click('#pin');
   await page.screenshot({ path: path.join(out, 'studio.png'), fullPage: true });
-  const download = async id => {
-    const [result] = await Promise.all([page.waitForEvent('download'), page.click('#' + id)]);
-    const file = path.join(out, result.suggestedFilename());
-    await result.saveAs(file);
-    return file;
-  };
   const file = await download('recipe');
   const settings = await page.locator('#command').innerText();
   await page.click('#reset'); await ready();

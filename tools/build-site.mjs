@@ -34,6 +34,7 @@ async function writeSite(dest) {
 
   const imports = {
     three: '/vendor/three.module.js',
+    '@dgreenheck/three-pinata': '/vendor/three-pinata.es.js',
     'three/addons/': '/vendor/addons/',
     'threefold/authoring': '/packages/authoring/index.mjs',
   };
@@ -45,6 +46,10 @@ async function writeSite(dest) {
   for (const name of ['scene/ao','scene/uv','compiler/ao','compiler/lighting','compiler/lightgrid'])
     copy('packages/' + name + '.mjs');
   copy('stdlib/flashlight.mjs');
+  copy('node_modules/@dgreenheck/three-pinata/build/three-pinata.es.js', 'vendor/three-pinata.es.js');
+  copy('node_modules/@dgreenheck/three-pinata/LICENSE', 'vendor/three-pinata-LICENSE.txt');
+  const trees = 'packages/generators/vendor/ez-tree';
+  fs.cpSync(path.join(root, trees), path.join(dest, trees), { recursive: true });
   for (const file of fs.readdirSync(path.join(root, 'packages/generators'))) {
     if (file === 'catalog.mjs' || !file.endsWith('.mjs')) continue;
     copy('packages/generators/' + file);
