@@ -588,7 +588,7 @@ nav.nav-links a.active { color: var(--text); background: rgba(255, 255, 255, 0.0
   padding: 4px 12px;
   border-radius: 15px;
 }
-.gallery-thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.gallery-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 .thumb-btn {
   position: relative;
   padding: 4px 4px 0;
@@ -612,6 +612,7 @@ nav.nav-links a.active { color: var(--text); background: rgba(255, 255, 255, 0.0
   .gallery-meta { flex-wrap: wrap; }
   .gallery-thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
   .thumb-btn { grid-column: span 2; }
+  .thumb-btn:nth-child(-n+2) { grid-column: span 3; }
   .thumb-btn span { font-size: 0.69rem; white-space: normal; }
   .gallery-meta .cmd-chip { overflow-wrap: anywhere; }
 }
