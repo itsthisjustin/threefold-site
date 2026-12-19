@@ -19,6 +19,7 @@
       </a>
       <nav class="nav-links">
         <a href="#gallery">Games</a>
+        <a href="#generators">Studio</a>
         <a href="#workflow">Workflow</a>
         <a href="#platforms">Platforms</a>
         <a href="#workbench">Workbench</a>
@@ -62,14 +63,14 @@
           <div class="term-tabs">
             <button class="term-tab active" data-term="setup">1. Clone &amp; Link</button>
             <button class="term-tab" data-term="quickstart">2. Init Project</button>
-            <button class="term-tab" data-term="skill">3. Install Skill</button>
-            <button class="term-tab" data-term="tour">4. Render &amp; Tour</button>
+            <button class="term-tab" data-term="studio">3. Open Studio</button>
+            <button class="term-tab" data-term="tour">4. Test &amp; Play</button>
           </div>
           <div class="term-window">
             <div class="term-body">
               <div class="term-cmd-wrap">
                 <span class="term-prompt">$</span>
-                <span id="term-cmd">git clone https://github.com/itsthisjustin/threefold.git &amp;&amp; cd threefold &amp;&amp; npm install &amp;&amp; tools/fetch-bob.sh &amp;&amp; npm link</span><span class="term-cursor"></span>
+                <span id="term-cmd">git clone https://github.com/itsthisjustin/threefold.git &amp;&amp; cd threefold &amp;&amp; npm install &amp;&amp; npx playwright-core install chromium &amp;&amp; tools/fetch-bob.sh &amp;&amp; bin/threefold doctor &amp;&amp; npm link</span><span class="term-cursor"></span>
               </div>
               <button class="term-copy" id="term-copy">Copy</button>
             </div>
@@ -111,22 +112,66 @@
             <img src="images/cozy-station.png" alt="" loading="lazy" />
             <span>RTS + First-Person</span>
           </button>
-          <button class="thumb-btn lit" aria-pressed="false" data-src="images/bellwether.png" data-title="Bellwether: First-Person Lighting & Post-FX" data-desc="Shadowed chest-mounted spotlight with bounce lighting, scoped interior ambient occlusion, dynamic point lights, and TypeScript world interaction." data-cmd="threefold init my-game">
+          <button class="thumb-btn lit" aria-pressed="false" data-src="images/bellwether.png" data-title="Bellwether: First-Person Lighting & Post-FX" data-desc="The full game pairs a chest light with a bodycam view. In the depot starter, read a work order, find a fuse and tune the radio by touch or keyboard." data-cmd="threefold init my-game">
             <img src="images/bellwether.png" alt="" loading="lazy" />
             <span>First-Person</span>
           </button>
-          <button class="thumb-btn lit" aria-pressed="false" data-src="images/skate.png" data-title="After Hours: Touch Gestures & Procedural Materials" data-desc="Touch swipe and tap gesture recognition, physics-driven trick state machines, procedural canvas textures, and custom 3D mesh geometry." data-cmd="threefold init my-game --quickstart skate">
+          <button class="thumb-btn lit" aria-pressed="false" data-src="images/skate.png" data-title="After Hours: Touch Gestures & Procedural Materials" data-desc="Flick a custom board and tap to catch it in portrait or landscape. Try a two-finger 360 flip or land four basics to unlock a new line." data-cmd="threefold init my-game --quickstart skate">
             <img src="images/skate.png" alt="" loading="lazy" />
-            <span>Touch &amp; Physics</span>
+            <span>Touch &amp; Timing</span>
           </button>
-          <button class="thumb-btn lit" aria-pressed="false" data-src="images/wave-shooter.png" data-title="Last Stop: Isometric Wave Combat" data-desc="Isometric camera projection, multi-enemy wave spawning, projectile hit detection, knockdown animations, and real-time combat state tracking." data-cmd="threefold init my-game --quickstart wave_shooter">
+          <button class="thumb-btn lit" aria-pressed="false" data-src="images/wave-shooter.png" data-title="Last Stop: Isometric Wave Combat" data-desc="Hold off two waves on a generated street. Steer and fire with two thumbs or use a keyboard and mouse. Dodge around parked cars and reach the supply crate between waves." data-cmd="threefold init my-game --quickstart wave_shooter">
             <img src="images/wave-shooter.png" alt="" loading="lazy" />
             <span>Isometric Shooter</span>
           </button>
-          <button class="thumb-btn lit" aria-pressed="false" data-src="images/sidescroller.png" data-title="Pixel Vale: 2.5D Pixel-Art Side-Scroller" data-desc="Crisp nearest-neighbor pixel textures on 3D geometry, side-scrolling jump and melee combat controls, and layered parallax depth." data-cmd="threefold init my-game --quickstart sidescroller">
+          <button class="thumb-btn lit" aria-pressed="false" data-src="images/sidescroller.png" data-title="Pixel Vale: 2.5D Pixel-Art Side-Scroller" data-desc="Fight armored guards, diving bats and charging hounds. Jump the gap and clear both sides to open the seal using a keyboard or touch controls." data-cmd="threefold init my-game --quickstart sidescroller">
             <img src="images/sidescroller.png" alt="" loading="lazy" />
             <span>2.5D Platformer</span>
           </button>
+          <button class="thumb-btn lit" aria-pressed="false" data-src="images/railway-unload.png" data-title="Orchard Line" data-desc="Clear the track and choose the mill or the market. Ride in the cab, whistle at the bridge and watch the wagon tip its apples into the bin." data-cmd="threefold init my-game --quickstart railway --set seed=17 --set season=harvest --set livery=teal --set spread=4.6">
+            <img src="images/railway-unload.png" alt="" loading="lazy" />
+            <span>Rail Dispatch</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="generators">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">ThreeFold Studio</div>
+          <h2>Make the starter yours</h2>
+          <p>Shape a deck, light a skyline or rebuild the street. Try a generator in your browser, save a variation and copy the command to start a game with those settings.</p>
+        </div>
+        <div class="generator-grid">
+          <a class="generator-card" href="studio.html#item=gen.deck&amp;params=%7B%22printStyle%22%3A%22signal%22%7D">
+            <img src="images/generators/deck.webp" alt="" loading="lazy" width="820" height="461" />
+            <span>Maple deck<span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="generator-card" href="studio.html#item=gen.skyline&amp;params=%7B%22sky%22%3A%22ember%22%2C%22seed%22%3A70%7D">
+            <img src="images/generators/skyline.webp" alt="" loading="lazy" width="820" height="461" />
+            <span>City skyline<span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="generator-card" href="studio.html#item=gen.street&amp;params=%7B%22time%22%3A%22night%22%2C%22shop%22%3A%22pharmacy%22%7D">
+            <img src="images/generators/street.webp" alt="" loading="lazy" width="820" height="461" />
+            <span>Roadside block<span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="generator-card" href="studio.html#item=gen.sprites&amp;params=%7B%22seed%22%3A222%2C%22armor%22%3A%22cobalt%22%7D">
+            <img src="images/generators/sprites.webp" alt="" loading="lazy" width="820" height="461" />
+            <span>Pixel characters<span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="generator-card" href="studio.html#item=gen.dispatch&amp;params=%7B%22seed%22%3A612%2C%22casing%22%3A%22marine%22%7D">
+            <img src="images/generators/dispatch.webp" alt="" loading="lazy" width="820" height="461" />
+            <span>Field receiver<span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="generator-card" href="studio.html#item=gen.railway&amp;params=%7B%22season%22%3A%22harvest%22%7D">
+            <img src="images/generators/railway.webp" alt="" loading="lazy" width="820" height="461" />
+            <span>Orchard railway<span aria-hidden="true">↗</span></span>
+          </a>
+        </div>
+        <div class="generator-links">
+          <a class="btn primary" href="studio.html">Open Studio</a>
+          <a class="docs-link" href="docs.html#studio">Use generators in code</a>
         </div>
       </div>
     </section>
@@ -263,7 +308,7 @@
             <p>Install from a local <a href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub checkout</a> (requires Node 23.6+ and Java 25+; see <a href="docs.html#getting-started">Getting Started</a>). Keep the checkout in place so new games can link to it.</p>
           </div>
           <div class="inline-cmd">
-            <code>git clone https://github.com/itsthisjustin/threefold.git &amp;&amp; cd threefold &amp;&amp; npm install &amp;&amp; tools/fetch-bob.sh &amp;&amp; npm link</code>
+            <code>git clone https://github.com/itsthisjustin/threefold.git &amp;&amp; cd threefold &amp;&amp; npm install &amp;&amp; npx playwright-core install chromium &amp;&amp; tools/fetch-bob.sh &amp;&amp; bin/threefold doctor &amp;&amp; npm link</code>
             <button class="copy-btn">Copy</button>
           </div>
         </div>
@@ -354,7 +399,7 @@
             <ul class="cap-list">
               <li><strong>TypeScript → Lua 5.1:</strong> type-checked against <code>@ts-defold/types</code> at build time.</li>
               <li><strong>defineScript &amp; Components:</strong> typed props, persistence, messaging, <code>setUniform</code>, lights, animation, sound, plus <code>buildComponents</code> for project-owned Defold collections.</li>
-              <li><strong>Standard Library:</strong> player, hinge, slider, collectible, switch, button, inspectable, inventory, lock, moving, clearance, grid-ray, arc-length, stick.</li>
+              <li><strong>Optional helpers</strong> for touch input, analog sticks, first-person controls, picking, sprite animation, route sampling, collision checks and editable terrain.</li>
               <li><strong>Post-FX &amp; GUI:</strong> optional Defold render passes for SSAO, selective depth of field, bloom, and grading. Author the GUI in Defold.</li>
             </ul>
           </div>
@@ -414,9 +459,10 @@
           <ul>
             <li><a href="docs.html#getting-started">Getting Started</a></li>
             <li><a href="docs.html#agent-integration">Agent Integration</a></li>
+            <li><a href="docs.html#studio">Studio &amp; Generators</a></li>
             <li><a href="docs.html#authoring">Authoring in Three.js</a></li>
             <li><a href="docs.html#scripting">TypeScript Gameplay</a></li>
-            <li><a href="docs/components.md">Defold Components</a></li>
+            <li><a href="docs/components.html">Defold Components</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -425,7 +471,7 @@
             <li><a href="docs.html#the-loop">Verification Loop</a></li>
             <li><a href="docs.html#verification">Tours &amp; Replays</a></li>
             <li><a href="docs.html#cli">CLI Reference</a></li>
-            <li><a href="docs/diagnostics/README.md">Diagnostics</a></li>
+            <li><a href="docs/diagnostics/README.html">Diagnostics</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -434,8 +480,8 @@
             <li><a href="llms.txt">llms.txt</a></li>
             <li><a href="skills/threefold/SKILL.md">SKILL.md</a></li>
             <li><a href="AGENTS.md">AGENTS.md</a></li>
-            <li><a href="docs/decisions.md">Design Decisions</a></li>
-            <li><a href="docs/roadmap.md">Roadmap</a></li>
+            <li><a href="docs/decisions.html">Design Decisions</a></li>
+            <li><a href="docs/roadmap.html">Roadmap</a></li>
             <li><a href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub</a></li>
           </ul>
         </div>

@@ -578,15 +578,17 @@ nav.nav-links a.active { color: var(--text); background: rgba(255, 255, 255, 0.0
 .gallery-meta strong { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; }
 .gallery-meta span { font-size: 0.9rem; color: var(--text-2); }
 .gallery-meta .cmd-chip {
-  flex-shrink: 0;
+  max-width: min(100%, 35rem);
+  overflow-wrap: anywhere;
+  flex-shrink: 1;
   font-family: var(--mono);
   font-size: 0.76rem;
   color: var(--text);
   border: 1px solid var(--line-2);
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 15px;
 }
-.gallery-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.gallery-thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 .thumb-btn {
   position: relative;
   padding: 4px 4px 0;
@@ -610,7 +612,6 @@ nav.nav-links a.active { color: var(--text); background: rgba(255, 255, 255, 0.0
   .gallery-meta { flex-wrap: wrap; }
   .gallery-thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
   .thumb-btn { grid-column: span 2; }
-  .thumb-btn:nth-child(-n+2) { grid-column: span 3; }
   .thumb-btn span { font-size: 0.69rem; white-space: normal; }
   .gallery-meta .cmd-chip { overflow-wrap: anywhere; }
 }
@@ -802,6 +803,37 @@ table.ref-table th, table.ref-table td { text-align: left; padding: 11px 12px; b
 table.ref-table td { color: var(--text-2); }
 table.ref-table th { font-family: var(--mono); font-weight: 500; color: var(--text-3); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; }
 
+/* Detailed guides use the same navigation and code blocks as the reference. */
+.guide .docs-sidebar { max-height: calc(100vh - 64px); overflow: auto; }
+.guide .sidebar-links a { line-height: 1.38; overflow-wrap: anywhere; }
+.guide-path, .guide-game figcaption { display:flex; align-items:baseline; justify-content:space-between; gap:8px 20px; flex-wrap:wrap; font-size:.88rem; }
+.guide-path { margin-bottom:20px; }
+.guide-path a:last-child, .guide-game figcaption span { color:var(--text-2); }
+.guide-menu { display:none; margin:0 0 26px; border-bottom:1px solid var(--line); padding-bottom:14px; }
+.guide-menu summary { cursor:pointer; font-size:.92rem; }
+.guide-menu[open] summary { margin-bottom:10px; }
+.guide article { min-width:0; overflow-wrap:anywhere; }
+.guide :is(h1,h2,h3,h4) { scroll-margin-top:90px; text-wrap:balance; }
+.guide h3 { margin:40px 0 10px; font-size:1.25rem; letter-spacing:-.02em; }
+.guide :target { color:var(--teal); }
+.guide img { display:block; max-width:100%; height:auto; border-radius:12px; }
+.guide-game { margin:20px 0 24px; }
+.guide-game img { width:100%; }
+.guide-game figcaption { margin-top:10px; }
+.guide .table-scroll { margin:16px 0 24px; }
+.guide table.ref-table { margin:0; overflow-wrap:normal; }
+.guide td:first-child { min-width:9rem; }
+.guide th { white-space:nowrap; }
+.guide li > p:first-child { margin-top:0; }
+.guide blockquote { margin:24px 0; padding:1px 22px; border-left:2px solid var(--teal); background:var(--bg-2); }
+@media (max-width:960px) {
+  .guide aside.docs-sidebar { display:none; }
+  .guide-menu { display:block; }
+  .guide :is(ul,ol) { padding-left:1.25rem; }
+  .guide .sidebar-links { padding:0; }
+  .guide table.ref-table { min-width:35rem; }
+}
+
 /* Footer */
 footer.site-footer { border-top: 1px solid var(--line); padding: 56px 0 44px; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 28px; font-size: 0.88rem; }
@@ -853,11 +885,28 @@ footer.site-footer:has(.bare) { padding: 28px 0; }
   .nav-actions .btn.mono { display: none; }
   .section { padding: 76px 0; }
   .blueprint-cta { padding: 88px 0; }
-  .term-tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+  .term-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
   .term-tab { padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; }
   .skill-pill { border-radius: 14px; text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* The generator links open reproducible Studio recipes. */
+.generator-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.generator-card {display:block;overflow:hidden;background:var(--metal);border-radius:15px;border:1px solid var(--line-2);color:var(--text)}
+.generator-card img {width:100%;display:block;height:auto;aspect-ratio:16/9;object-fit:cover}
+.generator-card > span {display:flex;justify-content:space-between;align-items:center;padding:16px 18px;font-size:1rem;font-weight:550;letter-spacing:-.015em}
+.generator-card > span > span {color:var(--teal)}
+.generator-card:hover {text-decoration:none;border-color:var(--teal);color:var(--text)}
+.generator-links {display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px}
+.docs-figure {width:100%;height:auto;display:block;border-radius:12px;margin:1.25rem 0}
+@media (max-width:720px) {
+  .generator-grid {grid-template-columns:1fr;gap:12px}
+  .generator-card {display:flex;align-items:center}
+  .generator-card img {width:39%}
+  .generator-card > span {width:61%;padding:12px;font-size:.91rem}
+  .generator-links {gap:16px}
 }

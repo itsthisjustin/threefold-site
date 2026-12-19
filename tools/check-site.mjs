@@ -1,0 +1,172 @@
+// npm run site:check. Check the same static assets that go to the host.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { launch, serve } from '../packages/preview/automation/session.mjs';
+import { buildSite } from './build-site.mjs';
+
+const dest = await buildSite();
+const out = fileURLToPath(new URL('../artifacts/site-check/', import.meta.url));
+fs.mkdirSync(out, { recursive: true });
+const issues = [];
+const browser = await launch();
+const server = await serve([['/', dest]]);
+const origin = 'http://127.0.0.1:' + server.address().port;
+const catalog = JSON.parse(fs.readFileSync(path.join(dest,'api/studio.json')));
+const local = new Set();
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' });
+  page.on('pageerror', e => issues.push(e.message));
+  page.on('response', r => { if (r.status() >= 400) issues.push(r.status() + ' ' + r.url()); });
+  const visit = async route => {
+    await page.goto(origin + route);
+    await page.evaluate(() => document.fonts.ready);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (wide > 1) issues.push(route + ' overflows by ' + wide + ' pixels at ' + page.viewportSize().width);
+  };
+  const guides = fs.readdirSync(path.join(dest,'docs'),{recursive:true})
+    .filter(file=>file.endsWith('.html')).map(file=>'/docs/'+file.split(path.sep).join('/'));
+  assert.ok(guides.includes('/docs/starters.html') && guides.includes('/docs/scripting.html'));
+  for (const route of ['/index.html','/docs.html',...guides]) {
+    await visit(route);
+    for (const url of await page.locator('a[href]').evaluateAll(as => as.map(a => a.href))) {
+      if (!url.startsWith(origin + '/')) continue;
+      const { pathname, hash } = new URL(url);
+      local.add(pathname);
+      if (hash && pathname !== '/studio.html' && (pathname === '/' || pathname.endsWith('.html'))) {
+        const html = fs.readFileSync(path.join(dest, pathname === '/' ? 'index.html' : pathname), 'utf8');
+        if (!html.includes('id="' + hash.slice(1) + '"')) issues.push('Missing anchor ' + url);
+      }
+    }
+  }
+  for (const name of local) if (!fs.existsSync(path.join(dest, name))) issues.push('Missing ' + name);
+  await visit('/');
+  for (const btn of await page.locator('[data-term]').all()) {
+    await btn.click();
+    assert.ok((await page.locator('#term-cmd').innerText()).length > 5);
+  }
+  await page.context().grantPermissions(['clipboard-read','clipboard-write'], { origin });
+  await page.click('#term-copy');
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator('#term-cmd').innerText());
+  const guideCheck = async (anchor, shot) => {
+    await visit(anchor);
+    const id = anchor.split('#')[1];
+    await page.waitForFunction(id=>{
+      const y = document.getElementById(id).getBoundingClientRect().top;
+      return y>=document.querySelector('.site-header').getBoundingClientRect().bottom && y<innerHeight/2;
+    }, id, {timeout:5000});
+    await page.locator('article img').evaluateAll(imgs=>Promise.all(imgs.map(i=>{i.loading='eager';return i.decode();})));
+    await page.screenshot({path:path.join(out,shot+'.png')});
+  };
+  await guideCheck('/docs/starters.html#orchard-line','starters');
+  assert.equal(await page.locator('.guide-game img').count(), catalog.entries.filter(e=>e.id.startsWith('starter.')).length);
+  await guideCheck('/docs/scripting.html#animation-events','script-guide');
+  const block = page.locator('#animation-events ~ .code-wrap').first();
+  await block.locator('button').click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await block.locator('pre').innerText());
+  await visit('/');
+  for (const thumb of await page.locator('.thumb-btn').all()) {
+    await thumb.evaluate(el => el.click());
+    assert.equal(await page.locator('#gallery-title').innerText(), await thumb.getAttribute('data-title'));
+    assert.equal(await page.locator('#gallery-img').getAttribute('src'), await thumb.getAttribute('data-src'));
+  }
+  await page.locator('#gallery-img').evaluate(img => img.decode());
+  await page.locator('#gallery').screenshot({ path: path.join(out,'gallery.png') });
+  const links = await page.locator('.generator-card').evaluateAll(cards => cards.map(a => a.getAttribute('href')));
+  for (const { id } of catalog.entries.filter(e => e.id.startsWith('gen.')))
+    if (!links.some(l => l.includes('item=' + id + '&'))) issues.push('Missing generator link ' + id);
+  await page.locator('#generators').screenshot({ path: path.join(out,'generators.png') });
+  const ready = async () => {
+    try { await page.locator('#viewport[aria-busy="false"]').waitFor({ timeout: 36000 }); }
+    catch { throw new Error([...issues, await page.locator('#loading').innerText()].join('\n')); }
+    if (await page.locator('#viewport[data-error]').count()) {
+      throw new Error((await page.locator('#library').inputValue())+' '+(await page.locator('#loading').innerText()));
+    }
+    assert.equal(await page.locator('#screen iframe').count(), 1);
+    assert.match(await page.locator('#stats').textContent(), /[1-9].*triangles/);
+  };
+  for (const link of links) {
+    const query = new URLSearchParams(new URL(link, origin).hash.slice(1));
+    await visit('/' + link);
+    await page.waitForFunction(key => document.getElementById('library').value === key, query.get('item'));
+    await ready();
+    assert.equal(await page.locator('#library').inputValue(), query.get('item'));
+    console.log(query.get('item'), await page.textContent('#stats'));
+    const params = JSON.parse(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('params'));
+    for (const [key, val] of Object.entries(JSON.parse(query.get('params')))) assert.equal(params[key], val);
+  }
+  await visit('/studio.html');
+  await page.waitForFunction(key => document.getElementById('library').value === key, catalog.selected);
+  await ready();
+  await page.click('#pin');
+  const initial = await page.locator('#command').innerText();
+  // Interrupt a preview without changing the recipe. The displayed scene
+  // may still be the last one, so stale exports must stay disabled.
+  await page.route('**/preview.html?*', route=>route.fulfill({
+    contentType:'text/html', body:'<script>window.threefold_error="Preview interrupted"</script>',
+  }),{times:1});
+  await page.click('#roll');
+  await page.locator('#viewport[data-error]').waitFor({timeout:8000});
+  const interrupted = await page.locator('#command').innerText();
+  for (const id of ['model','pin','png','sheet']) assert.ok(await page.isDisabled('#'+id));
+  await page.click('#loading button'); await ready();
+  assert.equal(await page.locator('#command').innerText(), interrupted);
+  assert.notEqual(await page.locator('#command').innerText(), initial);
+  await page.click('#undo'); await ready();
+  assert.equal(await page.locator('#command').innerText(), initial);
+  await page.click('#mix'); await ready();
+  await page.click('#pin');
+  await page.screenshot({ path: path.join(out, 'studio.png'), fullPage: true });
+  const download = async id => {
+    const [result] = await Promise.all([page.waitForEvent('download'), page.click('#' + id)]);
+    const file = path.join(out, result.suggestedFilename());
+    await result.saveAs(file);
+    return file;
+  };
+  const file = await download('recipe');
+  const settings = await page.locator('#command').innerText();
+  await page.click('#reset'); await ready();
+  await page.setInputFiles('#file', file); await ready();
+  assert.equal(await page.locator('#command').innerText(), settings);
+  assert.equal(fs.readFileSync(await download('model')).subarray(0,4).toString(), 'glTF');
+  assert.equal(fs.readFileSync(await download('png')).subarray(1,4).toString(), 'PNG');
+  await page.selectOption('#library', 'gen.sprites');
+  await ready();
+  const atlas = fs.readFileSync(await download('sheet'));
+  assert.equal(atlas.subarray(1,4).toString(), 'PNG');
+  assert.deepEqual([atlas.readUInt32BE(16), atlas.readUInt32BE(20)], [640, 512]);
+  for (const { id } of catalog.entries.filter(e => e.id.startsWith('starter.'))) {
+    await page.selectOption('#library', id);
+    await ready();
+    console.log(id, await page.textContent('#stats'));
+    await page.screenshot({ path: path.join(out,id + '.png'), fullPage: true });
+    if (id === 'starter.railway') {
+      const result = await page.locator('#screen iframe').evaluate(async iframe => {
+        const {studio,threefold} = iframe.contentWindow;
+        const position = async () => (await threefold.run({cmd:'state'})).objects.apple0.position;
+        const before = await position();
+        const response = await threefold.run({cmd:'animation',clip:'unload',time:2.4});
+        return { before, after:await position(), response, calls:studio.stats().calls };
+      });
+      assert.ok(result.response.ok);
+      assert.ok(result.before[1] - result.after[1] > .6, 'The wagon clip should move the first apple down into the tray.');
+      assert.ok(result.calls < 1200, 'The animated wagon must not prevent batching the valley.');
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  for(const guide of guides) await visit(guide);
+  await guideCheck('/docs/starters.html#orchard-line','starters-mobile');
+  await guideCheck('/docs/scripting.html#animation-events','script-guide-mobile');
+  for (const name of ['index','docs','studio']) {
+    await visit('/' + name + '.html');
+    if (name === 'studio') await ready();
+    await page.screenshot({ path: path.join(out,name + '-mobile.png'), fullPage: name === 'studio' });
+  }
+  assert.deepEqual(issues, []);
+  console.log('Checked ' + guides.length + ' guide pages at desktop and phone sizes.');
+  console.log('Checked ' + local.size + ' local link destinations and ' + catalog.entries.length + ' Studio items.');
+} finally {
+  await browser.close();
+  server.close();
+}

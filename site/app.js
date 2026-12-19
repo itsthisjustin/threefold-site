@@ -1,10 +1,10 @@
 // ThreeFold: CLI switcher, code+proof workbench, gallery and the unfolding pipeline.
 
 const TERM_COMMANDS = {
-  setup: 'git clone https://github.com/itsthisjustin/threefold.git && cd threefold && npm install && tools/fetch-bob.sh && npm link',
+  setup: 'git clone https://github.com/itsthisjustin/threefold.git && cd threefold && npm install && npx playwright-core install chromium && tools/fetch-bob.sh && bin/threefold doctor && npm link',
   quickstart: 'threefold init ~/my-game && cd ~/my-game && npm install',
-  skill: 'threefold skill install',
-  tour: 'npm run render && npm run tour',
+  studio: 'npm run studio',
+  tour: 'npm run tour && npm run play',
 };
 
 const CODE_EXAMPLES = {
@@ -108,13 +108,12 @@ export const tours = {
 
 $ threefold build scenes/main.js
 $ threefold verify-resources scenes/main.js
-ok     generated/main/manifest.json (45 resources, compile of main)
+ok     generated/main/manifest.json (49 resources, compile of main)
 ok     preview/dist/manifest.json (10 resources, build of main)`,
     note: "Compilation checks the script types and translates TypeScript to Lua. Build the HTML5 bundle before verifying both manifests. Paths are relative to the SDK checkout.",
     lines: `import { defineScript, emit, setLight } from 'threefold/runtime';
 
 export default defineScript<{ light: string; intensity: number }, { on: boolean }>({
-  persist: ['on'],
   init(self) {
     self.state.on = false;
     setLight(self.props.light, 0);
@@ -129,9 +128,9 @@ export default defineScript<{ light: string; intensity: number }, { on: boolean 
   },
   tour: {
     proofTitle: "threefold tour scenes/main.js --tour default",
-    proof: `  2 use: {"ok":true,"distance":1.1427006721497,"object":"desk_lamp","result":"on"}
+    proof: `  2 use: {"ok":true,"distance":1.1572271585464,"object":"desk_lamp","result":"on"}
   3 assert: {"checked":true}
-  7 use: {"ok":true,"distance":1.5082062482834,"object":"crate_lid","result":"opening"}
+  7 use: {"ok":true,"distance":1.5099107027054,"object":"crate_lid","result":"opening"}
   9 assert: {"checked":true}
 PASSED: tour default on defold (final visuals), 11 steps, 0 failures -> artifacts/main/tour-default-defold`,
     note: "This export is already in scenes/main.js. The tour switches on the lamp and opens the crate, checking both object states and the light intensity.",
