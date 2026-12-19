@@ -171,7 +171,10 @@ try {
         const source = 'https://github.com/dgreenheck/' + repo;
         assert.match(await page.locator('#credit a').first().innerText(), /Daniel Greenheck/);
         assert.equal(await page.locator('#credit a').first().getAttribute('href'), source);
-        assert.equal(await page.locator('#credit a').last().getAttribute('href'), source + '/blob/main/LICENSE');
+        const license = await page.locator('#credit a').last().getAttribute('href');
+        const notices = fs.readFileSync(new URL('../THIRD_PARTY_NOTICES.md', import.meta.url), 'utf8');
+        assert(license.startsWith(source + '/blob/') && license.endsWith('/LICENSE'));
+        assert(notices.includes('[MIT](' + license + ')'), 'Studio must link the license of the pinned package');
         assert(gltf.nodes.some(node => node.extras?.credit?.includes('Daniel Greenheck')));
       }
       if (key === 'gen.vehicle') {
