@@ -7,6 +7,8 @@ ThreeFold compiles Three.js worlds (geometry, PBR materials, clustered point/spo
 
 Three.js, Node, and TypeScript are development tools only. Use Defold to package and test releases on desktop, mobile, web, and consoles. Console builds require platform approval and SDK access.
 
+Run threefold build from the game root with threefold.config.ts for a native release or add --target html5 for web. See docs/components.md for project settings.
+
 Write game behavior in TypeScript, including UI, input, saves and camera logic. Attach scene scripts and check the `scripts` list in `threefold validate <scene> --json`, or use `buildComponents` from `threefold/components` for projects with their own Defold collection (see `docs/components.md`). Keep Lua and renderer implementation in the SDK. Flag missing capabilities instead of building a separate Defold host for the game.
 
 ## Quick Start for Coding Agents
@@ -18,6 +20,7 @@ Start in an SDK checkout. Follow [Getting Started](docs/getting-started.md) to i
    threefold init my-game  # Bellwether by default. See threefold list quickstarts.
    cd my-game && npm install
    npx threefold doctor
+   npm run build
    npm run render
    npm run tour
    npm run play

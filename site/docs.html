@@ -85,6 +85,7 @@ npm link</code></pre>
         <pre><code>threefold init ~/my-game
 cd ~/my-game &amp;&amp; npm install
 npm run doctor
+npm run build
 npm run render
 npm run tour
 npm run play</code></pre>
@@ -147,7 +148,8 @@ npm run play</code></pre>
           <tr><td><code>schema metadata</code></td><td>Print the <code>userData.threefold</code> metadata schema as JSON.</td></tr>
           <tr><td><code>validate</code> / <code>inspect</code></td><td>Normalize, compile, type-check scripts, and inspect batches/collision/objects.</td></tr>
           <tr><td><code>normalize &lt;file.glb|file.gltf&gt;</code></td><td>Validate and normalize a glTF model without modifying the original.</td></tr>
-          <tr><td><code>compile</code> / <code>build</code></td><td>Write IR + Defold resources, and bundle HTML5 with <code>bob.jar</code>.</td></tr>
+          <tr><td><code>build</code></td><td>Build the game in <code>threefold.config.ts</code> for the native host or pass <code>--target html5</code>.</td></tr>
+          <tr><td><code>compile</code> / <code>build &lt;scene&gt;</code></td><td>Write IR + Defold resources, and bundle HTML5 with <code>bob.jar</code>.</td></tr>
           <tr><td><code>play &lt;scene&gt; [--host h] [--port n]</code></td><td>Build and serve the playable Defold HTML5 game on localhost by default.</td></tr>
           <tr><td><code>render</code> / <code>preview</code></td><td>Capture Defold or browser screenshots, or launch a Three.js visual preview without gameplay scripts.</td></tr>
           <tr><td><code>tour</code> / <code>compare</code></td><td>Run scripted gameplay tours, visual diffs, or graybox-vs-final behaviour diffs.</td></tr>
@@ -167,7 +169,7 @@ npm run play</code></pre>
         <li><a href="docs/agent-guide.md">docs/agent-guide.md</a></li>
         <li><a href="docs/authoring.md">docs/authoring.md</a></li>
         <li><a href="docs/scripting.md">docs/scripting.md</a></li>
-        <li><a href="docs/components.md">docs/components.md</a> (project-owned Defold collections)</li>
+        <li><a href="docs/components.md">docs/components.md</a> (game builds, HUD and custom entry points)</li>
         <li><a href="docs/verification.md">docs/verification.md</a></li>
         <li><a href="docs/cli.md">docs/cli.md</a></li>
         <li><a href="docs/diagnostics/README.md">docs/diagnostics/README.md</a></li>
