@@ -28,7 +28,7 @@ test('workbench copies the actual room quickstart files and tour', t => {
 test('website links resolve inside the published site, including guide and section links', () => {
   for (const name of ['index.html', 'docs.html', 'llms.txt']) {
     const content = read(path.join(site, name));
-    const links = name.endsWith('.html') ? /(?:href|src)="([^"]+)"/g : /\]\(([^)]+)\)/g;
+    const links = name.endsWith('.html') ? /(?:href|src|data-video)="([^"]+)"/g : /\]\(([^)]+)\)/g;
     for (const [, href] of content.matchAll(links)) {
       const url = new URL(href, 'https://example.org/' + name);
       if (url.origin !== 'https://example.org') continue;

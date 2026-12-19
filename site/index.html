@@ -96,34 +96,36 @@
         <div class="gallery-stage lit">
           <div class="gallery-viewport">
             <img id="gallery-img" src="images/cozy-station.png" alt="Cozy Railways: station RTS view" />
+            <video id="gallery-video" hidden controls playsinline preload="none" aria-label="Cozy Railways gameplay" aria-describedby="gallery-desc"></video>
           </div>
           <div class="gallery-meta">
             <div>
-              <strong id="gallery-title">Cozy Railways: RTS railway builder</strong><br />
-              <span id="gallery-desc">A top-down railway sandbox with a windmill, red-roofed station, and river.</span>
+              <strong id="gallery-title">Cozy Railways</strong><br />
+              <span id="gallery-desc">Walk to the station, lay track from above, then drive through the tunnel.</span>
+              <span class="cmd-chip" id="gallery-cmd" hidden></span>
             </div>
-            <span class="cmd-chip" id="gallery-cmd">Showcase only</span>
+            <a id="gallery-play" href="videos/cozy-railways.mp4" aria-controls="gallery-video"><span aria-hidden="true">▶</span> Watch gameplay</a>
           </div>
         </div>
 
         <div class="gallery-thumbs">
-          <button class="thumb-btn lit active" data-src="images/cozy-station.png" data-title="Cozy Railways: RTS railway builder" data-desc="A top-down railway sandbox with a windmill, red-roofed station, and river." data-cmd="Showcase only">
+          <button class="thumb-btn lit active" aria-pressed="true" data-src="images/cozy-station.png" data-title="Cozy Railways" data-desc="Walk to the station, lay track from above, then drive through the tunnel." data-video="videos/cozy-railways.mp4">
             <img src="images/cozy-station.png" alt="" loading="lazy" />
-            <span>RTS Builder</span>
+            <span>RTS + First-Person</span>
           </button>
-          <button class="thumb-btn lit" data-src="images/bellwether.png" data-title="Bellwether · Depot bodycam" data-desc="Captured in the full game. The starter includes the depot desk, interactive terminal (E) and chest light (F)." data-cmd="threefold init my-game">
+          <button class="thumb-btn lit" aria-pressed="false" data-src="images/bellwether.png" data-video="videos/bellwether.mp4" data-title="Bellwether · Depot bodycam" data-desc="Captured in the full game. The starter includes the depot desk, interactive terminal (E) and chest light (F)." data-cmd="threefold init my-game">
             <img src="images/bellwether.png" alt="" loading="lazy" />
             <span>First-Person</span>
           </button>
-          <button class="thumb-btn lit" data-src="images/skate.png" data-title="After Hours: rooftop fingerboarding" data-desc="Flick the board to pop a trick and tap to catch it. Land all four tricks on a rooftop at dusk." data-cmd="threefold init my-game --quickstart skate">
+          <button class="thumb-btn lit" aria-pressed="false" data-src="images/skate.png" data-video="videos/skate.mp4" data-title="After Hours: rooftop fingerboarding" data-desc="Flick the board to pop a trick and tap to catch it. Land all four tricks on a rooftop at dusk." data-cmd="threefold init my-game --quickstart skate">
             <img src="images/skate.png" alt="" loading="lazy" />
             <span>Fingerboard</span>
           </button>
-          <button class="thumb-btn lit" data-src="images/wave-shooter.png" data-title="Last Stop: isometric survival shooter" data-desc="A lone survivor faces a wave of zombies between abandoned cars outside a boarded-up market." data-cmd="threefold init my-game --quickstart wave_shooter">
+          <button class="thumb-btn lit" aria-pressed="false" data-src="images/wave-shooter.png" data-video="videos/wave-shooter.mp4" data-title="Last Stop: isometric survival shooter" data-desc="A lone survivor faces a wave of zombies between abandoned cars outside a boarded-up market." data-cmd="threefold init my-game --quickstart wave_shooter">
             <img src="images/wave-shooter.png" alt="" loading="lazy" />
             <span>Survival Shooter</span>
           </button>
-          <button class="thumb-btn lit" data-src="images/sidescroller.png" data-title="Pixel Vale: 2.5D pixel side-scroller" data-desc="A swordsman battles spear guards, hounds, and bats across a flooded battlement." data-cmd="threefold init my-game --quickstart sidescroller">
+          <button class="thumb-btn lit" aria-pressed="false" data-src="images/sidescroller.png" data-video="videos/sidescroller.mp4" data-title="Pixel Vale: 2.5D pixel side-scroller" data-desc="A swordsman battles spear guards, hounds, and bats across a flooded battlement." data-cmd="threefold init my-game --quickstart sidescroller">
             <img src="images/sidescroller.png" alt="" loading="lazy" />
             <span>Pixel Platformer</span>
           </button>
