@@ -13,6 +13,8 @@ Write game behavior in TypeScript, including UI, input, saves and camera logic. 
 
 ## Procedural authoring
 
+Open [Silverscreen in Studio](https://threefold.build/studio?silverscreen=ocean&t=3) for [Gökay Aydoğan’s procedural films](https://github.com/gokayfem/silverscreen). See [Silverscreen in Defold](docs/generators.md#run-the-same-film-in-defold) for the local import and playable deck. For editable terrain use `gen.landscape`.
+
 Run `threefold list generators` or open `threefold studio deck`. Import a generator from `threefold/generators/<name>` in scene code. Use `threefold init my-game --quickstart skate --set seed=17` to save settings in a new game. Use `npm run studio` there for visual parameters and `npm run play` for Defold. The [generator guide](docs/generators.md) also documents the optional AstrobotanyJS adapter. See [scene input bindings](docs/scripting.md#scene-input-bindings) and [touch and state-driven tours](docs/verification.md#testing-generated-layouts).
 
 Use [the roadside generators](docs/generators.md#build-a-roadside-scene) for `gen.vehicle` and `gen.tree`, and [fractureMesh](docs/generators.md#fracture-a-mesh) for `gen.fracture`. Daniel Greenheck’s [EZ Tree](https://github.com/dgreenheck/ez-tree) and [Three Piñata](https://github.com/dgreenheck/three-pinata) generate geometry at build time. See the [full Bellwether campaign comparison](https://threefold.build/bellwether). These tools are independent of the dispatch quickstart.

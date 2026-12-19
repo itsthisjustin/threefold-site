@@ -31,7 +31,7 @@ async function writeSite(dest) {
   copy('site/images/logo.webp', 'logo.webp');
   const base = 'packages/preview/browser/';
   write('studio.html', read(base + 'studio.html').replace('href="/studio"', 'href="/index.html"'));
-  for (const script of ['studio.css', 'studio.mjs', 'app.mjs', 'batch.mjs', 'clips.mjs']) copy(base + script);
+  for (const script of ['studio.css', 'studio.mjs', 'silverscreen.mjs', 'silverscreen.html', 'app.mjs', 'batch.mjs', 'clips.mjs']) copy(base + script);
 
   const imports = {
     three: '/vendor/three.module.js',

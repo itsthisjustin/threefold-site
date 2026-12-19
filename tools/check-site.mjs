@@ -16,7 +16,8 @@ const origin = 'http://127.0.0.1:' + server.address().port;
 const catalog = JSON.parse(fs.readFileSync(path.join(dest,'api/studio.json')));
 const { imports, integrity } = JSON.parse(fs.readFileSync(path.join(dest,'preview.html'),'utf8')
   .match(/<script type="importmap">([^]*?)<\/script>/)[1]);
-for (const file of ['packages/generators/vendor/ez-tree', 'vendor/three-pinata.es.js', 'node_modules']) {
+for (const file of ['packages/generators/vendor/ez-tree', 'vendor/three-pinata.es.js', 'node_modules',
+  '.cache', 'silverscreen', 'scenes/silverscreen.js']) {
   assert(!fs.existsSync(path.join(dest,file)), 'Do not ship copies of upstream generators: ' + file);
 }
 const local = new Set();
@@ -219,6 +220,45 @@ try {
     console.log(query.get('item'), await page.textContent('#stats'));
     const params = JSON.parse(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('params'));
     for (const [key, val] of Object.entries(JSON.parse(query.get('params')))) assert.equal(params[key], val);
+  }
+  // Exercise the shader integration without fetching artist assets in CI.
+  const upstream = 'https://gokayfem.github.io/silverscreen/';
+  if (process.env.SITE_CDN !== 'live') {
+    const headers = { 'Access-Control-Allow-Origin': '*' };
+    await page.route(upstream + 'src/films.json', route => route.fulfill({
+      json: [{ id:'frost', title:'Test scene' }], headers,
+    }));
+    await page.route(upstream + 'build/engine.js', route => route.fulfill({
+      headers, contentType: 'application/javascript',
+      body: `export function engine(canvas) {
+        return { load(scene) { if (scene.id !== 'frost') throw Error('wrong film'); },
+          draw(time,w,h) { canvas.width=w; canvas.height=h; canvas.getContext('2d').fillRect(0,0,w,h); } };
+      }`,
+    }));
+  }
+  await visit('/studio.html?silverscreen=frost&t=8');
+  await page.locator('#still:enabled').waitFor({timeout:60000});
+  assert.equal(await page.locator('#screen iframe').getAttribute('sandbox'), 'allow-scripts');
+  assert.equal(await page.locator('#credit a').first().getAttribute('href'), 'https://github.com/gokayfem/silverscreen');
+  assert.equal(await page.locator('#shots button[aria-pressed=true]').innerText(), 'Shot 2');
+  await page.locator('#shots button').nth(2).click();
+  assert.equal(new URL(page.url()).searchParams.get('t'), '14');
+  await page.locator('#defold').click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
+    'bin/threefold render scenes/silverscreen.js --set film=frost --set time=14 --set live=false --views shot');
+  await page.selectOption('#output', 'play');
+  await page.locator('#defold').click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
+    'bin/threefold play scenes/silverscreen.js --set film=frost --set time=14 --set pier=true');
+  assert.equal(new URL(await page.locator('#original').getAttribute('href')).searchParams.get('t'), '14');
+  await page.screenshot({ path: path.join(out, 'silverscreen.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.screenshot({ path: path.join(out, 'silverscreen-mobile.png'), fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 960 });
+  if (process.env.SITE_CDN !== 'live') {
+    const png = fs.readFileSync(await download('still'));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1920,1080]);
   }
   await visit('/studio.html');
   await page.waitForFunction(key => document.getElementById('library').value === key, catalog.selected);
