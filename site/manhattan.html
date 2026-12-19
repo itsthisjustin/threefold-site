@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Manhattan in Three.js and Defold · ThreeFold</title>
+  <meta name="description" content="Drag across the Swingverse skyline to compare Three.js with the same scene compiled to Defold by ThreeFold.">
+  <link rel="canonical" href="https://threefold.build/manhattan">
+  <meta property="og:url" content="https://threefold.build/manhattan">
+  <meta property="og:title" content="Manhattan in Three.js and Defold">
+  <meta property="og:description" content="One camera, two engines. Compare the Swingverse skyline down to the windows.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://threefold.build/images/manhattan/defold.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="The Manhattan skyline at sunset rendered in Defold">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="manhattan.css">
+  <script src="manhattan.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="/"><span class="brand-mark"><img src="images/logo.webp" width="32" height="32" alt=""></span>ThreeFold</a>
+      <button class="btn sm" id="copy" aria-live="polite">Copy link</button>
+    </div>
+  </header>
+  <main class="container">
+    <h1>Manhattan in <span class="holo-text">Three.js and Defold</span></h1>
+    <p>Drag across the skyline to compare the original Three.js scene with ThreeFold’s Defold HTML5 build.</p>
+    <div class="controls">
+      <div role="group" aria-label="View">
+        <button aria-pressed="true" id="sky">Skyline</button>
+        <button aria-pressed="false" id="tower">Tower</button>
+      </div>
+      <label><input type="checkbox" id="previous"> Show earlier Defold render</label>
+    </div>
+    <div id="frame">
+      <img src="images/manhattan/defold.png" width="1280" height="720" alt="Defold render of Manhattan at sunset">
+      <div id="left"><img src="images/manhattan/three.png" width="1280" height="720" alt="Three.js reference of the same skyline"></div>
+      <span id="engine">Three.js</span><span id="right">Defold</span>
+      <div id="line" aria-hidden="true"><b>‹ &nbsp; ›</b></div>
+      <input id="split" type="range" min="0" max="100" value="42" aria-label="Comparison divider">
+    </div>
+    <div class="caption"><a id="original" href="images/manhattan/three.png">Three.js PNG</a><span>1280 × 720</span><a href="images/manhattan/defold.png">Defold PNG</a></div>
+    <article>
+      <h2>Look at the windows</h2>
+      <p>Switch to the tower view and follow the shaded edge on the left. In the earlier build, three of the four samples used 16-bit depth buffers. At this distance, nearby surfaces could fight for the same pixel. ThreeFold now uses 24-bit depth textures for all four samples in this HTML5 capture.</p>
+      <p>Across the full frame, the share of pixels with more than 10% average RGB error against Three.js fell from <strong>2.26% to 0.31%</strong>. Both engines used the same camera. The comparison measures this still frame only.</p>
+      <p class="credit">Scene from <a href="https://github.com/earthtojake/swingverse/tree/9642bc5d">Swingverse</a> © 2026 Thompson Labs LLC · <a href="images/manhattan/LICENSE.txt">MIT license</a> · <a href="https://github.com/itsthisjustin/threefold/blob/release/scenes/swingverse_city.js">Scene source</a></p>
+    </article>
+  </main>
+</body>
+</html>

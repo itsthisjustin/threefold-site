@@ -28,7 +28,7 @@ try {
   const guides = fs.readdirSync(path.join(dest,'docs'),{recursive:true})
     .filter(file=>file.endsWith('.html')).map(file=>'/docs/'+file.split(path.sep).join('/'));
   assert.ok(guides.includes('/docs/starters.html') && guides.includes('/docs/scripting.html'));
-  for (const route of ['/index.html','/docs.html',...guides]) {
+  for (const route of ['/index.html','/docs.html','/manhattan.html',...guides]) {
     await visit(route);
     for (const url of await page.locator('a[href]').evaluateAll(as => as.map(a => a.href))) {
       if (!url.startsWith(origin + '/')) continue;
@@ -41,6 +41,13 @@ try {
     }
   }
   for (const name of local) if (!fs.existsSync(path.join(dest, name))) issues.push('Missing ' + name);
+  await visit('/manhattan.html');
+  await page.click('#tower');
+  assert.ok(await page.locator('#frame.tower').count());
+  await page.check('#previous');
+  assert.match(await page.locator('#left img').getAttribute('src'), /previous\.png$/);
+  await page.locator('#split').press('End');
+  assert.equal(await page.locator('#frame').evaluate(el => el.style.getPropertyValue('--split')), '100%');
   await visit('/');
   for (const btn of await page.locator('[data-term]').all()) {
     await btn.click();
