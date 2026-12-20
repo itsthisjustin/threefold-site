@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
     clearTimeout(copied.get(button));
     const original = button.dataset.label ||= button.textContent;
     try {
-      await navigator.clipboard.writeText(target.textContent.trim());
+      await navigator.clipboard.writeText(target.textContent);
       button.textContent = 'Copied!';
     } catch {
       target.focus({preventScroll:true});

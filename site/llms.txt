@@ -13,7 +13,7 @@ Write game behavior in TypeScript, including UI, input, saves and camera logic. 
 
 ## ThreeFold Editor
 
-[Download the Mac preview](https://threefold.build/#editor) for Apple silicon and macOS 13 or later. Open a Defold project, a ThreeFold source folder or its exported Defold project. Choose Download on first launch or Help → Game Tools… to install the official engine, builder, Java runtime and Lua tools (269 MB). No separate Defold editor is required. On Apple silicon, the CLI checks `JAVA`, then ThreeFold Editor’s Game Tools JDK, an existing Mac Defold install, and `java` on `PATH` (it still uses its pinned `tools/bob.jar`). Plain Defold projects work without Node.js or the ThreeFold SDK. Source projects need Node.js and the project’s SDK dependencies. The desktop editor checks daily for signed updates and installs them on quit by default. The CLI and browser Studio work independently.
+[Download the Mac preview](https://threefold.build/#editor) for Apple silicon and macOS 13 or later. Open a Defold project, a ThreeFold source folder or its exported Defold project. Choose Download on first launch or Help → Game Tools… to install the official engine, builder, Java runtime and Lua tools (269 MB). No separate Defold editor is required. The installed CLI can reuse Game Tools for Java and the builder. Otherwise `threefold setup` fetches the pinned Defold builder. Supply Java 25+ through `JAVA` or `PATH`. Plain Defold projects work without Node.js or the ThreeFold SDK. Source projects need Node.js and the project’s SDK dependencies. The desktop editor checks daily for signed updates and installs them on quit by default. The CLI and browser Studio work independently.
 
 ## Procedural authoring
 

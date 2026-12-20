@@ -77,15 +77,7 @@
         </div>
 
         <div class="cli-bar-wrap" id="install">
-          <div class="term-window agent-install">
-            <div>
-              <h2>Install with your coding agent</h2>
-              <p>Paste into Codex, Claude Code, Antigravity or another agent. <a href="#agents">View prompt</a></p>
-            </div>
-            <button class="btn primary" type="button" data-copy-prompt aria-live="polite">Copy agent prompt</button>
-          </div>
-          <details class="terminal-install">
-            <summary>Install from the terminal</summary>
+          <div class="terminal-install" role="group" aria-label="ThreeFold CLI setup">
             <p>Requires Node.js 23.6+ and Java 25+. <a href="docs.html#sdk-setup">Setup instructions</a></p>
             <div class="term-tabs">
               <button class="term-tab active" data-term="setup">1. Install CLI</button>
@@ -97,12 +89,16 @@
               <div class="term-body">
                 <div class="term-cmd-wrap">
                   <span class="term-prompt">$</span>
-                  <span id="term-cmd"><!-- install-command --></span><span class="term-cursor"></span>
+                  <span id="term-cmd"><!-- install-command --></span>
                 </div>
                 <button class="term-copy" id="term-copy">Copy</button>
               </div>
             </div>
-          </details>
+          </div>
+          <div class="agent-install">
+            <h2>Install with your coding agent</h2>
+            <button class="btn primary" type="button" data-copy-prompt aria-live="polite">Copy agent prompt</button>
+          </div>
         </div>
       </div>
     </section>

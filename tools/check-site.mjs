@@ -12,7 +12,7 @@ const dest = await buildSite();
 const out = fileURLToPath(new URL('../artifacts/site-check/', import.meta.url));
 fs.mkdirSync(out, { recursive: true });
 const issues = [];
-const browser = await launch();
+const browser = await launch({ webglMetal: process.env.SITE_WEBGL === 'metal' });
 const server = await serve([['/', dest]]);
 const origin = 'http://127.0.0.1:' + server.address().port;
 const catalog = JSON.parse(fs.readFileSync(path.join(dest,'api/studio.json')));
@@ -222,6 +222,7 @@ try {
   for (const route of ['/index.html', '/docs.html#getting-started']) {
     await visit(route);
     assert.equal(await page.locator('#install-prompt').textContent(), prompt);
+    if (route.startsWith('/docs')) assert.ok(await page.locator('#sdk-setup ~ #install-with-agent').isVisible());
     assert.doesNotMatch(await page.locator('body').textContent(), /git clone|npm link/);
     for (const button of await page.locator('[data-copy-prompt]').all()) {
       await button.click();
@@ -230,7 +231,14 @@ try {
     }
   }
   await visit('/index.html');
-  await page.locator('.terminal-install summary').click();
+  assert.equal(await page.locator('#install details, #install summary').count(), 0);
+  assert.doesNotMatch(await page.locator('#install').innerText(), /Install from the terminal/i);
+  assert.ok(await page.locator('#term-copy').isVisible());
+  assert.ok(await page.locator('#install > .terminal-install + .agent-install [data-copy-prompt]').isVisible());
+  assert.equal(await page.locator('#install .agent-install').innerText(), 'Install with your coding agent\nCopy agent prompt');
+  assert.equal(await page.locator('#install .agent-install').evaluate(el =>
+    getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(el).borderTopWidth === '0px'
+    && getComputedStyle(el, '::before').content === 'none'), true);
   assert.match(await page.locator('#term-cmd').innerText(), /threefold setup && threefold doctor/);
   for (const btn of await page.locator('[data-term]').all()) {
     await btn.click();

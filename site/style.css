@@ -400,7 +400,9 @@ nav.nav-links a.active { color: var(--text); background: rgba(255, 255, 255, 0.0
 }
 .term-cmd-wrap { display: flex; align-items: center; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .term-prompt { color: var(--teal); font-weight: 600; user-select: none; }
-.term-cursor {
+#term-cmd::after {
+  content: "";
+  margin-left: .4em;
   display: inline-block;
   width: 8px;
   height: 1.05em;
@@ -424,25 +426,23 @@ nav.nav-links a.active { color: var(--text); background: rgba(255, 255, 255, 0.0
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 .term-copy:hover, .copy-btn:hover { color: var(--text); border-color: var(--teal); }
-.agent-install { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 24px 26px; }
-.agent-install h2 { margin: 0; font-size: 1.16rem; font-weight: 570; letter-spacing: -.025em; }
-.agent-install p, .terminal-install > p { color: var(--text-2); font-size: .89rem; margin: 5px 0 0; }
-.agent-install a, .prompt-actions a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.agent-install { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.agent-install h2 { margin: 0; font-size: 1.12rem; font-weight: 570; letter-spacing: -.025em; }
+.terminal-install > p { color: var(--text-2); font-size: .89rem; margin: 0 0 14px; }
+.prompt-actions a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 [data-copy-prompt] { min-width: 195px; flex-shrink: 0; font-family: var(--sans); cursor: pointer; justify-content: center; }
 .prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: .9rem; }
-.terminal-install { margin-top: 16px; }
-.terminal-install summary { width: fit-content; margin: auto; font-size: .9rem; color: var(--text-2); cursor: pointer; padding: 6px; }
-.terminal-install summary:hover { color: var(--text); }
-.terminal-install > p { margin-bottom: 14px; }
+.terminal-install { margin-bottom: 24px; }
+.terminal-install > p a { white-space: nowrap; }
 #term-cmd { white-space: pre-wrap; overflow-wrap: anywhere; }
 .term-cmd-wrap { align-items: baseline; }
 #install-prompt { overflow-wrap: anywhere; color: var(--text); line-height: 1.68; user-select: text; }
 #agents, #install { scroll-margin-top: 76px; }
 @media (max-width: 680px) {
-  .agent-install { flex-direction: column; align-items: stretch; padding: 20px; gap: 15px; }
+  .agent-install { flex-direction: column; gap: 12px; }
   .terminal-install .term-body { flex-direction: column; align-items: stretch; font-size: .8rem; }
   .term-copy { min-height: 36px; }
-  .terminal-install .term-cursor { display: none; }
+  .terminal-install #term-cmd::after { display: none; }
   .agent-prereq .prompt-actions { flex-direction: column; align-items: stretch; text-align: center; }
 }
 

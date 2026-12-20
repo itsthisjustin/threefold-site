@@ -69,8 +69,16 @@
       </p>
 
       <h2 id="getting-started">Getting Started</h2>
+      <h3 id="sdk-setup">Install from the terminal</h3>
+      <p>Use <a href="https://nodejs.org/en/download">Node.js 23.6+</a> with npm and <strong>Java 25+</strong>. On Apple silicon, <strong>Help → Game Tools…</strong> in ThreeFold Editor supplies Java and the builder. The CLI also supports a JDK on your PATH or <code>JAVA=/path/to/java</code>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>Install the CLI and verify setup</span><button class="copy-btn">Copy</button></div>
+        <pre><code><!-- install-command --></code></pre>
+      </div>
+      <p>Setup reuses Game Tools when available. Otherwise it downloads Defold’s pinned builder and verifies its SHA-256. It installs Chromium for headless tests. For compilation only, use <code>threefold setup --no-browser</code>. The browser check in <code>doctor</code> can then report a missing browser.</p>
+      <p>If npm cannot write to its global directory on macOS or Linux, use <code>npm install -g --prefix "$HOME/.local" https://threefold.build/downloads/threefold.tgz</code> and put <code>$HOME/.local/bin</code> on your PATH. <a href="https://threefold.build/downloads/threefold.json">CLI version and checksum</a></p>
       <h3 id="install-with-agent">Install with your coding agent</h3>
-      <p>Paste this prompt into Codex, Claude Code, Antigravity or another coding agent with terminal access. Prefer to do it yourself? <a href="#sdk-setup">Use the terminal commands</a>.</p>
+      <p>Paste this prompt into Codex, Claude Code, Antigravity or another coding agent with terminal access.</p>
       <div class="agent-prereq lit">
         <p id="install-prompt" tabindex="-1"><!-- install-prompt --></p>
         <div class="prompt-actions">
@@ -83,14 +91,6 @@
       <p>On first launch, choose <strong>Download</strong> if prompted. This installs the engine, builder, Java runtime and Lua tools in your user account. The 269 MB download comes from the <a href="https://github.com/defold/defold/releases/tag/1.14.2">Defold Foundation</a>. To set up offline, choose <strong>Help → Game Tools… → From Disk…</strong> and select the official <code>Defold-arm64-macos.dmg</code> for 1.14.2. ThreeFold can also use an existing local installation.</p>
       <p>For a ThreeFold game, install the project’s SDK dependencies and open <code>threefold.config.ts</code> to edit the source. Choose <strong>Defold Export…</strong> to inspect the generated project. A new export can replace generated files, so keep lasting changes in the source. Agents are optional in both modes.</p>
       <p>The ThreeFold Editor menu lets you check for updates, disable automatic checks or turn off automatic installation. By default, the editor checks daily and installs downloaded updates when you quit.</p>
-      <h3 id="sdk-setup">Install from the terminal</h3>
-      <p>Use <a href="https://nodejs.org/en/download">Node.js 23.6+</a> with npm and <strong>Java 25+</strong>. On Apple silicon, <strong>Help → Game Tools…</strong> in ThreeFold Editor supplies Java and the builder. The CLI also supports a JDK on your PATH or <code>JAVA=/path/to/java</code>.</p>
-      <div class="code-wrap">
-        <div class="code-bar"><span>Install the CLI and verify setup</span><button class="copy-btn">Copy</button></div>
-        <pre><code><!-- install-command --></code></pre>
-      </div>
-      <p>Setup reuses Game Tools when available. Otherwise it downloads Defold’s pinned builder and verifies its SHA-256. It installs Chromium for headless tests. For compilation only, use <code>threefold setup --no-browser</code>. The browser check in <code>doctor</code> can then report a missing browser.</p>
-      <p>If npm cannot write to its global directory on macOS or Linux, use <code>npm install -g --prefix "$HOME/.local" https://threefold.build/downloads/threefold.tgz</code> and put <code>$HOME/.local/bin</code> on your PATH. <a href="https://threefold.build/downloads/threefold.json">CLI version and checksum</a></p>
       <h3 id="first-game">Create your first game</h3>
       <p>Create a Bellwether starter in a new folder, build it for the host, test gameplay and serve a playable web build. The generated project pins the SDK version in <code>package.json</code>.</p>
       <div class="code-wrap">

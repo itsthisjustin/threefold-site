@@ -31,9 +31,19 @@ npm run site:check
 
 The browser checks exercise desktop and mobile layouts, the comparison slider, guide links, Studio generators, starter games and exports. Screenshots go to `artifacts/site-check/`. The default checks serve the two pinned third-party modules locally. Use `SITE_CDN=live npm run site:check` to exercise their public URLs.
 
+On macOS, use `SITE_WEBGL=metal npm run site:check` to run the same checks with Metal when software rendering is slow.
+
 ## Publish
 
 The `release` branch tracks the deployed source. With Wrangler 4 installed and authenticated for the existing `threefold-site` Worker, run `npm run deploy`. Wrangler rebuilds the static site and publishes it to `threefold.build` and `www.threefold.build`. Only `.cache/site-dist/` is served.
+
+## CLI downloads
+
+The terminal commands and copy buttons use the stable [CLI download](https://threefold.build/downloads/threefold.tgz). The public [release record](https://threefold.build/downloads/threefold.json) identifies the versioned archive and SHA-256 checksum.
+
+1. In a clean SDK checkout, bump the version in both npm manifests, run `bin/threefold test`, then `npm run pack:cli -- "$release_dir"` with an absolute output directory. Test the resulting archive in a fresh game.
+2. Copy its `cli.json` to `worker/cli.json` in this repository. Run `node tools/stage-cli.mjs "$release_dir"` to verify it locally. Add `--upload` to stage the versioned package in R2 and verify the readback. Keep every previous package for pinned game projects.
+3. Run the site checks and deploy. Verify the stable URL on both domains. For the next editor release, sync the descriptor and `site/install.txt` with `crates/workbench/resources/threefold-cli.json` and `threefold-install.txt` in the editor repository, then test the installer.
 
 ## Editor downloads and updates
 
