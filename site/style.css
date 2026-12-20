@@ -858,6 +858,7 @@ article.docs-content h2 {
 }
 article.docs-content p, article.docs-content li { color: var(--text-2); font-size: 0.98rem; }
 article.docs-content li { margin-bottom: 7px; }
+article.docs-content :is(p, li) code { overflow-wrap: anywhere; }
 article.docs-content strong { color: var(--text); font-weight: 550; }
 .table-scroll { overflow-x: auto; }
 table.ref-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.89rem; }

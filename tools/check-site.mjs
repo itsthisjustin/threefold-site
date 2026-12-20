@@ -215,11 +215,27 @@ try {
   await page.waitForFunction(() => document.querySelector('#hero-video').paused);
   assert.equal(await movie.evaluate(v => getComputedStyle(v).opacity), '0');
   await page.screenshot({ path: path.join(out, 'hero.png') });
+  const prompt = fs.readFileSync(path.join(dest,'install.txt'), 'utf8').trim();
+  assert.match(prompt, /npm install -g https:\/\/threefold\.build\/downloads\/threefold\.tgz/);
+  assert.match(prompt, /threefold doctor --json/);
+  await page.context().grantPermissions(['clipboard-read','clipboard-write'], { origin });
+  for (const route of ['/index.html', '/docs.html#getting-started']) {
+    await visit(route);
+    assert.equal(await page.locator('#install-prompt').textContent(), prompt);
+    assert.doesNotMatch(await page.locator('body').textContent(), /git clone|npm link/);
+    for (const button of await page.locator('[data-copy-prompt]').all()) {
+      await button.click();
+      await page.waitForFunction(() => [...document.querySelectorAll('[data-copy-prompt]')].some(b=>b.textContent==='Copied!'));
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), prompt);
+    }
+  }
+  await visit('/index.html');
+  await page.locator('.terminal-install summary').click();
+  assert.match(await page.locator('#term-cmd').innerText(), /threefold setup && threefold doctor/);
   for (const btn of await page.locator('[data-term]').all()) {
     await btn.click();
     assert.ok((await page.locator('#term-cmd').innerText()).length > 5);
   }
-  await page.context().grantPermissions(['clipboard-read','clipboard-write'], { origin });
   await page.click('#term-copy');
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator('#term-cmd').innerText());
   const guideCheck = async (anchor, shot) => {
