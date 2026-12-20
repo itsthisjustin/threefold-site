@@ -104,13 +104,35 @@ try {
   assert.ok(!(await page.isVisible('#zoom')));
   await page.setViewportSize({ width: 1440, height: 960 });
   await visit('/');
+  // A link scraper needs one complete still, without the movie or the CSS mask.
+  const meta = key => page.locator('head meta[' + (key.startsWith('og:') ? 'property' : 'name') +
+    '="' + key + '"]').getAttribute('content');
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+  assert.equal(canonical, 'https://threefold.build/');
+  assert.equal(await meta('og:url'), canonical);
+  assert.equal(await meta('twitter:card'), 'summary_large_image');
+  const shareURL = new URL(await meta('og:image'));
+  assert.equal(shareURL.origin, new URL(canonical).origin);
+  for (const prefix of ['og:', 'twitter:']) {
+    assert.equal(await meta(prefix + 'title'), await page.title());
+    assert.equal(await meta(prefix + 'description'), await meta('description'));
+    assert.equal(await meta(prefix + 'image'), shareURL.href);
+    assert.ok(await meta(prefix + 'image:alt'));
+  }
+  const card = await fetch(origin + shareURL.pathname);
+  assert.equal(card.status, 200);
+  assert.equal(card.headers.get('content-type'), await meta('og:image:type'));
+  const size = [Number(await meta('og:image:width')), Number(await meta('og:image:height'))];
+  assert.deepEqual(size, [1200, 630]);
   // All five screens share a silent video. Keep the still without fetching
   // the movie for reduced motion, then check playback and offscreen suspension.
   const movie = page.locator('#hero-video');
   assert.equal(await page.locator('.hero video').count(), 1);
   assert.equal(await page.locator('.hero-demo button, .hero-demo figcaption, .hero video[controls]').count(), 0);
   assert.equal(await movie.getAttribute('src'), null);
-  await page.locator('.devices img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+  const poster = page.locator('.devices img');
+  assert.equal(await poster.count(), 1);
+  await poster.evaluate(image => image.decode());
   assert.equal(await movie.evaluate(v => getComputedStyle(v).opacity), '0');
   const movieURL = new URL(await movie.getAttribute('data-src'), origin);
   const probe = await fetch(movieURL, { headers: { Range: 'bytes=0-1' } });
@@ -128,6 +150,25 @@ try {
     TV: [120, 80, 1040, 380], Mac: [144, 568, 390, 258], iPad: [680, 555, 300, 202],
     iPhone: [1072, 651, 111, 262], Switch: [655, 805, 270, 150],
   };
+  const stills = await poster.evaluate(async (image, { screens, src }) => {
+    const share = new Image();
+    share.src = src;
+    await share.decode();
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const contrast = {};
+    // The card places the same 1536px artwork at (153,17), 894px wide.
+    for (const [img, left, top, scale] of [[image, 0, 0, 1], [share, 153, 17, 894 / 1536]]) {
+      for (const [name, [x, y, w, h]] of Object.entries(screens)) {
+        ctx.clearRect(0, 0, 40, 24);
+        ctx.drawImage(img, left + x * scale, top + y * scale, w * scale, h * scale, 0, 0, 40, 24);
+        const red = ctx.getImageData(0, 0, 40, 24).data.filter((_, i) => i % 4 === 0);
+        contrast[img.src + ' ' + name] = Math.max(...red) - Math.min(...red);
+      }
+    }
+    return { size: [share.naturalWidth, share.naturalHeight], contrast };
+  }, { screens, src: shareURL.pathname });
+  assert.deepEqual(stills.size, size);
+  for (const [label, range] of Object.entries(stills.contrast)) assert.ok(range > 32, label + ' is blank');
   const [start, later] = await movie.evaluate(async (v, screens) => {
     const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const samples = [];
