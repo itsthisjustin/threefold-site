@@ -41,9 +41,11 @@ The `release` branch tracks the deployed source. With Wrangler 4 installed and a
 
 The terminal commands and copy buttons use the stable [CLI download](https://threefold.build/downloads/threefold.tgz). The public [release record](https://threefold.build/downloads/threefold.json) identifies the versioned archive and SHA-256 checksum.
 
-1. In a clean SDK checkout, bump the version in both npm manifests, run `bin/threefold test`, then `npm run pack:cli -- "$release_dir"` with an absolute output directory. Test the resulting archive in a fresh game.
-2. Copy its `cli.json` to `worker/cli.json` in this repository. Run `node tools/stage-cli.mjs "$release_dir"` to verify it locally. Add `--upload` to stage the versioned package in R2 and verify the readback. Keep every previous package for pinned game projects.
-3. Run the site checks and deploy. Verify the stable URL on both domains. For the next editor release, sync the descriptor and `site/install.txt` with `crates/workbench/resources/threefold-cli.json` and `threefold-install.txt` in the editor repository, then test the installer.
+The [SDK release workflow](https://github.com/itsthisjustin/threefold/actions/workflows/release-cli.yml) is the publisher. It tests the archive and requests a short-lived GitHub identity tied to the exact version and checksum. The Worker accepts only the SDK repository’s `release` push job at `.github/workflows/release-cli.yml`. Keep its repository, workflow path and branch in sync with `worker/cli-release.mjs`.
+
+On a verified upload the Worker stores a new immutable `cli/packages/threefold-x.y.z.tgz`, reads it back, then switches `cli/stable.json` conditionally. The website and the CLI updater both read that pointer. A site deployment preserves the current release. The checked-in `worker/cli.json` supplies the original release before the first promotion. Keep previous packages available for pinned games. `tools/stage-cli.mjs` can check or restore that bootstrap archive without promoting it.
+
+To recover, re-run the current GitHub job for a transient failure. For a faulty build, revert the SDK change and publish a new patch. If the public download check failed after promotion, compare the live release record with the workflow artifact before retrying. The signed editor has its own release process. For each editor release, copy the tested SDK descriptor and `site/install.txt` to its two resources and test the private installer.
 
 ## Editor downloads and updates
 

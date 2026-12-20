@@ -1,6 +1,6 @@
 // Release data is separate from the static site. One stable object switches
 // Sparkle and the website to the same immutable, previously verified ZIP.
-import cli from './cli.json' with { type: 'json' };
+import { activeCLI, publishCLI } from './cli-release.mjs';
 const cliArchive = /^threefold-\d+\.\d+\.\d+\.tgz$/;
 const latest = '/downloads/ThreeFold-Editor-mac.zip';
 const feed = '/updates/editor/appcast.xml';
@@ -76,18 +76,22 @@ async function archive(request, bucket, file) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname === '/updates/cli/publish') {
+      try { return await publishCLI(request, env.EDITOR_RELEASES); }
+      catch { return fail(503, { 'Retry-After':'60' }); }
+    }
     if (!pathname.startsWith('/downloads/') && !pathname.startsWith('/updates/editor/')) {
       return env.ASSETS.fetch(request);
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return fail(405, { Allow: 'GET, HEAD' });
     const bucket = env.EDITOR_RELEASES;
     try {
-      // The CLI has its own immutable packages. A site deploy promotes the
-      // tested CLI version without touching the editor's automatic updates.
       if (pathname === '/downloads/threefold.tgz') {
+        const cli = await activeCLI(bucket);
         return new Response(null, { status: 302, headers: { ...noCache, Location: site + '/downloads/' + cli.file } });
       }
       if (pathname === '/downloads/threefold.json') {
+        const cli = await activeCLI(bucket);
         return new Response(request.method === 'HEAD' ? null : JSON.stringify(cli), {
           headers: { ...noCache, 'Content-Type': 'application/json; charset=utf-8' },
         });

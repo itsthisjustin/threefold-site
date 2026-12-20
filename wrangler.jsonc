@@ -10,7 +10,7 @@
   "assets": {
     "directory": "./.cache/site-dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/downloads/*", "/updates/editor/*"]
+    "run_worker_first": ["/downloads/*", "/updates/editor/*", "/updates/cli/*"]
   },
   "routes": [
     {
