@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024">
+  <!-- The three views share one video. Follow the edges of the hardware
+       in threefold-devices.webp, including the silhouettes in front of the TV. -->
+  <g fill="white">
+    <path d="M73 41H1301V413H1294L1231 457V740H1146V666Q1146 640 1120 640H760Q733 640 733 666V740H666V552Q666 533 647 533H168Q149 533 149 552V740H73Z"/>
+    <path d="M160 847V552Q160 545 167 545H379V549Q379 553 383 553H433Q437 553 437 549V545H648Q655 545 655 552V847Z"/>
+    <rect x="751" y="657" width="378" height="264" rx="10"/>
+  </g>
+</svg>

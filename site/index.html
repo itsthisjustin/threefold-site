@@ -49,13 +49,16 @@
             </div>
           </div>
 
-          <div class="knot" id="knot">
-            <div class="knot-tilt">
-              <img class="knot-glow" src="images/logo.webp" alt="" />
-              <img class="knot-body" src="images/logo.webp" alt="" />
+          <figure class="hero-demo">
+            <div class="devices">
+              <img src="images/threefold-devices.webp" width="1536" height="1024" fetchpriority="high"
+                alt="ThreeFold games shown in sync on a MacBook, an iPad and a TV with an Xbox Series X." />
+              <img class="device-screens" src="images/showcase.webp" width="1152" height="768" alt="" />
+              <video class="device-screens" id="hero-video" width="1152" height="768" aria-hidden="true"
+                autoplay muted playsinline loop disablepictureinpicture disableremoteplayback preload="none"
+                data-src="media/showcase.mp4"></video>
             </div>
-            <canvas id="knot-canvas" tabindex="0" role="img" aria-label="Game screenshots orbiting a rotating shape. Drag or use the arrow keys to spin it; click a screenshot to open it in the gallery."></canvas>
-          </div>
+          </figure>
         </div>
 
         <!-- Tabbed CLI Bar + Agent Skill Pill -->
@@ -91,7 +94,7 @@
         <div class="sec-head">
           <div class="sec-kicker">Made With ThreeFold</div>
           <h2>See what's possible in ThreeFold</h2>
-          <p>From top-down strategy and first-person mystery to arcade shooters and 2.5D platformers, authored in Three.js and compiled to Defold.</p>
+          <p>Ride a rooftop skatepark, drive a train or explore a city after dark. Each game was built in Three.js and compiled to Defold.</p>
         </div>
 
         <div class="gallery-stage lit">
@@ -116,9 +119,9 @@
             <img src="images/bellwether.png" alt="" loading="lazy" />
             <span>First-Person</span>
           </button>
-          <button class="thumb-btn lit" aria-pressed="false" data-src="images/skate.png" data-title="After Hours: Touch Gestures & Procedural Materials" data-desc="Flick a custom board and tap to catch it in portrait or landscape. Try a two-finger 360 flip or land four basics to unlock a new line." data-cmd="threefold init my-game --quickstart skate">
+          <button class="thumb-btn lit" aria-pressed="false" data-src="images/skate.png" data-title="After Hours: Rooftop Skateboarding" data-desc="Take a riderless board across seven rails and six ramps. Link flips, grinds and manuals in a 90-second run with a controller, keyboard or touchscreen." data-cmd="threefold init my-game --quickstart skate">
             <img src="images/skate.png" alt="" loading="lazy" />
-            <span>Touch &amp; Timing</span>
+            <span>Skateboarding</span>
           </button>
           <button class="thumb-btn lit" aria-pressed="false" data-src="images/wave-shooter.png" data-title="Last Stop: Isometric Wave Combat" data-desc="Hold off two waves on a generated street. Steer and fire with two thumbs or use a keyboard and mouse. Dodge around parked cars and reach the supply crate between waves." data-cmd="threefold init my-game --quickstart wave_shooter">
             <img src="images/wave-shooter.png" alt="" loading="lazy" />
@@ -127,6 +130,10 @@
           <button class="thumb-btn lit" aria-pressed="false" data-src="images/sidescroller.png" data-title="Pixel Vale: 2.5D Pixel-Art Side-Scroller" data-desc="Fight armored guards, diving bats and charging hounds. Jump the gap and clear both sides to open the seal using a keyboard or touch controls." data-cmd="threefold init my-game --quickstart sidescroller">
             <img src="images/sidescroller.png" alt="" loading="lazy" />
             <span>2.5D Platformer</span>
+          </button>
+          <button class="thumb-btn lit" aria-pressed="false" data-src="images/railway.png" data-title="Orchard Line: Rail Dispatch" data-desc="Dig out a landslide, switch tracks and deliver apples to the mill and market. Follow the train from above or ride in the cab." data-cmd="threefold init my-game --quickstart railway">
+            <img src="images/railway.png" alt="" loading="lazy" />
+            <span>Rail Dispatch</span>
           </button>
         </div>
       </div>
@@ -513,6 +520,5 @@
   </footer>
 
   <script src="app.js"></script>
-  <script type="module" src="orb.js"></script>
 </body>
 </html>

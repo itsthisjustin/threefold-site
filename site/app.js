@@ -165,7 +165,52 @@ function highlight(line) {
     .replace(/\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
 }
 
+function setupHero(video) {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = true;
+  let unavailable = false;
+
+  // All three displays share a single silent track. Leave the still in
+  // place until playback starts, including when autoplay is blocked.
+  function sync() {
+    video.autoplay = !motion.matches && !unavailable && visible && !document.hidden;
+    if (!video.autoplay) {
+      video.pause();
+      if (motion.matches || unavailable) video.classList.remove('ready');
+      return;
+    }
+    if (!video.hasAttribute('src')) video.src = video.dataset.src;
+    video.play().catch(error => {
+      if (error.name !== 'AbortError') fallback();
+    });
+  }
+
+  function fallback() {
+    if (unavailable) return;
+    unavailable = true;
+    sync();
+    video.removeAttribute('src');
+    video.load();
+  }
+
+  video.muted = true;
+  video.addEventListener('playing', () => {
+    if (video.autoplay) video.classList.add('ready');
+  });
+  video.addEventListener('error', fallback, { once: true });
+  motion.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(video);
+  } else sync();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  const hero = document.getElementById('hero-video');
+  if (hero) setupHero(hero);
   // Tabbed CLI Command Bar
   const termCmd = document.getElementById('term-cmd');
   const termTabs = document.querySelectorAll('.term-tab');

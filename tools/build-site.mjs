@@ -74,7 +74,7 @@ async function writeSite(dest) {
     if (entry.id.startsWith('starter.')) {
       copy(rel);
       const files = quickstarts[entry.starter].files || ['lib/showcase.js', 'showcase_' + entry.starter + '.js'];
-      for (const name of files) if (name.endsWith('.js')) copy('scenes/' + name);
+      for (const name of files) if (/\.(js|png|jpe?g)$/i.test(name)) copy('scenes/' + name);
     }
     return { ...entry, source: '/' + rel };
   });

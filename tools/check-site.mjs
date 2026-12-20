@@ -104,6 +104,53 @@ try {
   assert.ok(!(await page.isVisible('#zoom')));
   await page.setViewportSize({ width: 1440, height: 960 });
   await visit('/');
+  // All three screens share a silent video. Keep the still without fetching
+  // the movie for reduced motion, then check playback and offscreen suspension.
+  const movie = page.locator('#hero-video');
+  assert.equal(await page.locator('.hero video').count(), 1);
+  assert.equal(await page.locator('.hero-demo button, .hero-demo figcaption, .hero video[controls]').count(), 0);
+  assert.equal(await movie.getAttribute('src'), null);
+  await page.locator('.devices img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+  assert.equal(await movie.evaluate(v => getComputedStyle(v).opacity), '0');
+  const movieURL = new URL(await movie.getAttribute('data-src'), origin);
+  const probe = await fetch(movieURL, { headers: { Range: 'bytes=0-1' } });
+  assert.equal(probe.status, 206);
+  assert.equal(probe.headers.get('Content-Type'), 'video/mp4');
+  assert.match(probe.headers.get('Content-Range'), /^bytes 0-1\/\d+$/);
+  assert.equal((await probe.arrayBuffer()).byteLength, 2);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForFunction(() => document.querySelector('#hero-video').currentTime > .1);
+  assert.ok(await movie.evaluate(v => v.muted && v.defaultMuted && v.playsInline && v.loop && !v.paused));
+  assert.equal(await movie.evaluate(v => getComputedStyle(v).opacity), '1');
+  // Sample the middle of each game on the unobstructed part of the TV.
+  const games = catalog.entries.filter(item => item.id.startsWith('starter.')).length;
+  const colors = await movie.evaluate(async (v, count) => {
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const samples = [];
+    for (let i = 0; i < count; i++) {
+      await new Promise(resolve => {
+        v.addEventListener('seeked', resolve, { once: true });
+        v.currentTime = (i + .5) * v.duration / count;
+      });
+      ctx.drawImage(v, 80, 60, 830, 310, 0, 0, 16, 8);
+      const pixels = ctx.getImageData(0, 0, 16, 8).data;
+      const rgb = [0, 0, 0];
+      for (let n = 0; n < pixels.length; n += 4)
+        for (let c = 0; c < 3; c++) rgb[c] += pixels[n + c] / 128;
+      samples.push(rgb.map(Math.round));
+    }
+    return samples;
+  }, games);
+  assert.ok(colors.every(rgb => Math.max(...rgb) > 15), 'empty screen in showcase');
+  assert.equal(new Set(colors.map(rgb => rgb.join())).size, games, 'repeated frame in showcase');
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('#hero-video').paused);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForFunction(() => !document.querySelector('#hero-video').paused);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(() => document.querySelector('#hero-video').paused);
+  assert.equal(await movie.evaluate(v => getComputedStyle(v).opacity), '0');
+  await page.screenshot({ path: path.join(out, 'hero.png') });
   for (const btn of await page.locator('[data-term]').all()) {
     await btn.click();
     assert.ok((await page.locator('#term-cmd').innerText()).length > 5);
