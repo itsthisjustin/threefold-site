@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { loadGLTF } from '../sdk/packages/authoring/index.mjs';
+import { normalize } from '../sdk/packages/scene/normalize.mjs';
 import { launch, serve } from '../sdk/packages/preview/automation/session.mjs';
 import { buildSite } from './build-site.mjs';
 
@@ -272,7 +274,8 @@ try {
     const key = query.get('item');
     if (['gen.tree', 'gen.vehicle', 'gen.fracture', 'gen.weeds'].includes(key)) {
       await page.screenshot({path:path.join(out,key+'.png'), fullPage:true});
-      const model = fs.readFileSync(await download('model'));
+      const downloadPath = await download('model');
+      const model = fs.readFileSync(downloadPath);
       assert.equal(model.subarray(0,4).toString(), 'glTF');
       const gltf = JSON.parse(model.subarray(20,20+model.readUInt32LE(12)).toString());
       assert(!gltf.nodes.some(node => node.name?.startsWith('stage')), 'Keep preview lighting and ground out of exports');
@@ -299,6 +302,12 @@ try {
       if (key === 'gen.weeds') {
         const pbr = gltf.materials.find(m => m.doubleSided && m.normalTexture && m.pbrMetallicRoughness?.baseColorTexture);
         assert(pbr?.pbrMetallicRoughness.metallicRoughnessTexture);
+        // Import what Studio actually wrote. Tangent-free GLBs need the
+        // normal map's signed Y scale preserved on their way to Defold.
+        const imported = await loadGLTF(pathToFileURL(downloadPath));
+        const ir = normalize(imported.scene, {id:'studio_plants'});
+        assert.deepEqual(ir.diagnostics, []);
+        assert(Object.values(ir.materials).some(m => m.normal_strength === pbr.normalTexture.scale));
         assert(gltf.images.length >= 3 && gltf.images.every(image => image.bufferView !== undefined));
         assert(gltf.meshes.every(m => m.primitives.every(p => 'TEXCOORD_0' in p.attributes && 'COLOR_0' in p.attributes)));
         assert(await page.locator('#param-species option').count() >= 177);
