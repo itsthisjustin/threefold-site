@@ -104,7 +104,7 @@ try {
   assert.ok(!(await page.isVisible('#zoom')));
   await page.setViewportSize({ width: 1440, height: 960 });
   await visit('/');
-  // All three screens share a silent video. Keep the still without fetching
+  // All five screens share a silent video. Keep the still without fetching
   // the movie for reduced motion, then check playback and offscreen suspension.
   const movie = page.locator('#hero-video');
   assert.equal(await page.locator('.hero video').count(), 1);
@@ -122,27 +122,38 @@ try {
   await page.waitForFunction(() => document.querySelector('#hero-video').currentTime > .1);
   assert.ok(await movie.evaluate(v => v.muted && v.defaultMuted && v.playsInline && v.loop && !v.paused));
   assert.equal(await movie.evaluate(v => getComputedStyle(v).opacity), '1');
-  // Sample the middle of each game on the unobstructed part of the TV.
-  const games = catalog.entries.filter(item => item.id.startsWith('starter.')).length;
-  const colors = await movie.evaluate(async (v, count) => {
+  // These rectangles are inside the visible screens in device-screens.svg.
+  // Sample the same instant on every device and compare it with a later one.
+  const screens = {
+    TV: [120, 80, 1040, 380], Mac: [144, 568, 390, 258], iPad: [680, 555, 300, 202],
+    iPhone: [1072, 651, 111, 262], Switch: [655, 805, 270, 150],
+  };
+  const [start, later] = await movie.evaluate(async (v, screens) => {
     const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const samples = [];
-    for (let i = 0; i < count; i++) {
+    for (const t of [.12, .52]) {
       await new Promise(resolve => {
         v.addEventListener('seeked', resolve, { once: true });
-        v.currentTime = (i + .5) * v.duration / count;
+        v.currentTime = v.duration * t;
       });
-      ctx.drawImage(v, 80, 60, 830, 310, 0, 0, 16, 8);
-      const pixels = ctx.getImageData(0, 0, 16, 8).data;
-      const rgb = [0, 0, 0];
-      for (let n = 0; n < pixels.length; n += 4)
-        for (let c = 0; c < 3; c++) rgb[c] += pixels[n + c] / 128;
-      samples.push(rgb.map(Math.round));
+      const scale = v.videoWidth / 1536;
+      const frame = {};
+      for (const [name, bounds] of Object.entries(screens)) {
+        ctx.drawImage(v, ...bounds.map(n => n * scale), 0, 0, 20, 12);
+        frame[name] = Array.from(ctx.getImageData(0, 0, 20, 12).data).filter((_, i) => i % 4 !== 3);
+      }
+      samples.push(frame);
     }
     return samples;
-  }, games);
-  assert.ok(colors.every(rgb => Math.max(...rgb) > 15), 'empty screen in showcase');
-  assert.equal(new Set(colors.map(rgb => rgb.join())).size, games, 'repeated frame in showcase');
+  }, screens);
+  const difference = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
+  for (const [name, pixels] of Object.entries(start)) {
+    assert.ok(Math.max(...pixels) - Math.min(...pixels) > 32, name + ' is blank');
+    assert.ok(difference(pixels, later[name]) > 2, name + ' is frozen');
+    for (const [other, sample] of Object.entries(start)) {
+      if (name !== other) assert.ok(difference(pixels, sample) > 10, name + ' duplicates ' + other);
+    }
+  }
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   await page.waitForFunction(() => document.querySelector('#hero-video').paused);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
@@ -348,7 +359,7 @@ try {
   await ready();
   const atlas = fs.readFileSync(await download('sheet'));
   assert.equal(atlas.subarray(1,4).toString(), 'PNG');
-  assert.deepEqual([atlas.readUInt32BE(16), atlas.readUInt32BE(20)], [640, 512]);
+  assert.deepEqual([atlas.readUInt32BE(16), atlas.readUInt32BE(20)], [1920, 1280]);
   for (const { id } of catalog.entries.filter(e => e.id.startsWith('starter.'))) {
     await page.selectOption('#library', id);
     await ready();

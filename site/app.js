@@ -170,7 +170,7 @@ function setupHero(video) {
   let visible = true;
   let unavailable = false;
 
-  // All three displays share a single silent track. Leave the still in
+  // All five displays share a single silent track. Leave the still in
   // place until playback starts, including when autoplay is blocked.
   function sync() {
     video.autoplay = !motion.matches && !unavailable && visible && !document.hidden;

@@ -1,9 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024">
-  <!-- The three views share one video. Follow the edges of the hardware
-       in threefold-devices.webp, including the silhouettes in front of the TV. -->
+  <!-- One video contains five crops. Keep the front hardware, bezels and
+       camera cutouts in threefold-devices.webp visible between the screens. -->
   <g fill="white">
-    <path d="M73 41H1301V413H1294L1231 457V740H1146V666Q1146 640 1120 640H760Q733 640 733 666V740H666V552Q666 533 647 533H168Q149 533 149 552V740H73Z"/>
-    <path d="M160 847V552Q160 545 167 545H379V549Q379 553 383 553H433Q437 553 437 549V545H648Q655 545 655 552V847Z"/>
-    <rect x="751" y="657" width="378" height="264" rx="10"/>
+    <!-- TV behind the console, laptop, tablet and phone -->
+    <path d="M74 41H1305V410H1292L1230 456V739H1204V644Q1204 612 1172 612H1081Q1050 612 1050 644V739H1028V542Q1028 512 998 512H667Q638 512 638 542V739H612V553Q612 531 589 531H136Q114 531 114 553V739H74Z"/>
+    <!-- MacBook, with the left Joy-Con in front -->
+    <path d="M126 849V555Q126 544 136 544H332V551Q332 555 336 555H391Q395 555 395 551V544H590Q600 544 600 555V777Q554 780 554 830V849Z"/>
+    <!-- iPad behind the Switch -->
+    <path d="M657 777V544Q657 532 669 532H998Q1010 532 1010 544V805Q998 777 971 777Z"/>
+    <!-- iPhone -->
+    <path fill-rule="evenodd" d="M1086 623H1170Q1194 623 1194 648V917Q1194 942 1170 942H1086Q1062 942 1062 917V648Q1062 623 1086 623Z M1111 627H1144A7.5 7.5 0 0 1 1144 642H1111A7.5 7.5 0 0 1 1111 627Z"/>
+    <!-- Nintendo Switch -->
+    <rect x="647" y="797" width="287" height="168" rx="2"/>
   </g>
 </svg>
