@@ -48,6 +48,7 @@
         <ul class="sidebar-links">
           <li><a href="#studio">Studio &amp; Generators</a></li>
           <li><a href="#authoring">Authoring in Three.js</a></li>
+          <li><a href="#copies">Copies and spawning</a></li>
           <li><a href="#scripting">TypeScript Gameplay</a></li>
           <li><a href="#verification">Tours &amp; Verification</a></li>
         </ul>
@@ -103,6 +104,10 @@ npm run render
 npm run tour
 npm run play</code></pre>
       </div>
+
+      <h3 id="sdk-updates">Update the CLI and SDK</h3>
+      <p>The CLI and SDK ship together. Run <code>threefold update --check</code> inside a game to see its installed, pinned and published versions. Run <code>threefold update</code> to update that game. Commit <code>package.json</code> and <code>package-lock.json</code> together.</p>
+      <p>Use <code>threefold update --global</code> to update the standalone CLI for new games. Existing games keep their pins. For versions before 0.1.2, repeat the <a href="#sdk-setup">global npm install</a> once. See <a href="docs/cli.html#update-the-cli-and-sdk">how updates work</a> for linked checkouts and editor installations.</p>
 
       <h2 id="quickstarts">Starter Games</h2>
       <p>Try <code>threefold play starter.railway</code> for one game or run <code>npm run arcade</code> from the SDK checkout to build all five. Open the printed URL to play. Run <code>npm run arcade:check</code> for controls and <code>npm run arcade:tours</code> for the full walkthroughs. The links below open the artwork in Studio. Add <code>--quickstart</code> and the ID to <code>threefold init my-game</code> to create an editable copy.</p>
@@ -202,12 +207,26 @@ npm run play</code></pre>
       <ul>
         <li><strong>Builder helpers (<code>threefold/authoring</code>):</strong> <code>at</code>, <code>group</code>, <code>zone</code>, <code>moving</code>, <code>box</code> (with <code>bevel</code> &amp; <code>bevelSegments</code>), <code>panel</code>, <code>rod</code>, <code>wire</code>, <code>loop</code>, <code>oval</code>, <code>extrude</code>, <code>wall</code>, <code>floor</code>, <code>solid</code>, <code>light</code>, <code>add</code>.</li>
         <li><strong>Textures &amp; UVs:</strong> <code>texture()</code> for PNG and JPEG files, <code>canvas(w, h)</code>, <code>DataTexture</code>; set <code>userData.threefold.uv</code> to <code>'box'</code> (wood grain in meters) or <code>'world'</code> (continuous brick/tile courses).</li>
-        <li><strong>GPU instancing:</strong> <code>THREE.InstancedMesh</code> shares one indexed Defold Model across compatible opaque copies by default (<code>userData.threefold.instances</code>: <code>'auto'</code>, <code>'expanded'</code>, or <code>'dynamic'</code>) with per-copy transforms, sRGB tints, and culling. See <a href="docs/instancing.html">GPU instancing</a>.</li>
+        <li><strong>Repeated scenery.</strong> Large groups of matching <code>THREE.Mesh</code> objects can <a href="docs/instancing.html#automatic-sharing">share one indexed shape</a> in the color and shadow passes. Set <code>autoInstance: false</code> on a group to keep it merged. Run <code>threefold inspect &lt;scene&gt; --json</code> to see the decisions and vertex savings.</li>
+        <li><strong>Color.</strong> Built-in shaders use the Three.js ACES filmic curve and sRGB transfer functions. The <a href="docs/authoring.html#lighting-and-light-probes">lighting guide</a> covers sun framing, the original curve and local lights.</li>
         <li><strong>Lighting, foliage &amp; weather:</strong> sun with 2048² PCF shadows by default, hemisphere fill, clustered point &amp; spot lights (up to 128 per grid cell), opaque <code>THREE.DoubleSide</code> rendering without geometry duplication, foliage wind displacement, <code>thinTransmission</code>, <code>rainExposure</code>, and <code>probeGrid()</code> + <code>bakeProbes()</code> for CPU-raytraced L2 SH bounce lighting with trilinear grid interpolation.</li>
         <li><strong>Models &amp; animation:</strong> <code>loadGLTF()</code> (PNG/JPEG), <code>threefold normalize</code>, <code>AnimationClip</code>s, <code>rig()</code> + <code>rig.bake()</code> with events, GPU skinning (64 bones, four weights per vertex), GPU morph targets (64 targets), first-person <code>viewmodel</code>s, and positional <code>sound()</code>.</li>
         <li><strong>Custom shaders &amp; render passes:</strong> <code>ShaderMaterial</code> and <code>RawShaderMaterial</code> GLSL (ES 1.00/3.00) are translated as written, including instancing, skinning chunks, <code>sampler2DArray</code>, <code>sampler2DShadow</code>, multiple outputs, and <code>customDepthMaterial</code>. Declare offscreen shadow, mirror, and post-processing passes with <code>export const passes</code>; update uniforms at runtime with <code>setUniform()</code>.</li>
         <li><strong>Functional contracts:</strong> <code>functional.door</code>, <code>drawer</code>, <code>cabinet</code>, and <code>item</code> own collision and behaviour while visuals remain swappable (<code>--visual graybox</code> vs <code>final</code>).</li>
       </ul>
+
+      <h2 id="copies">Copies and spawning</h2>
+      <p>Choose what each copy needs to do. A pine tree needs a transform. A spark needs a short-lived slot. A parcel needs its own game state and collision.</p>
+      <ul>
+        <li><a href="docs/instancing.html#automatic-sharing"><strong>Scenery</strong></a> can use ordinary meshes. The pine forest keeps all 21,908 triangles while dropping from 65,724 to 1,235 stored vertices in six batches.</li>
+        <li><a href="docs/instancing.html#edit-individual-copies"><strong>Editable copies</strong></a> use a named <code>THREE.InstancedMesh</code> with <code>instances: 'dynamic'</code>. Change a copy by index. Choose <code>'auto'</code> for automatic selection or <code>'expanded'</code> to bake the set.</li>
+        <li><a href="docs/instancing.html#reuse-pool-slots"><strong>Reusable slots</strong></a> use <code>instances: 'pool'</code>. Acquire a hidden slot, change it through the returned handle and release it when the effect ends.</li>
+        <li><a href="docs/spawning.html"><strong>Gameplay objects</strong></a> use a rigid template with an id and <code>spawnable: { capacity: 24 }</code>. In the freight example, a scene script loads two parcels onto a wagon, detaches one and removes the other with its children.</li>
+      </ul>
+      <p>Try the examples from an SDK checkout.</p>
+      <div class="code-wrap"><div class="code-bar"><span>Terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code>bin/threefold inspect scenes/pines.js --json
+bin/threefold tour scenes/instance_pool.js --tour reuse
+bin/threefold tour scenes/freight.js --tour delivery</code></pre></div>
 
       <h2 id="scripting">TypeScript Gameplay</h2>
       <p>Attach scripts via <code>userData.threefold.script</code> (<code>'./scripts/foo.ts'</code> or <code>'threefold:hinge'</code>) and <code>props</code>. A single asset can carry its own script on the returned object. Give it a stable <code>id</code>. Scripts are type-checked against <code>@ts-defold/types</code> and <code>threefold/runtime</code>, and compiled to Lua 5.1.</p>
@@ -216,9 +235,11 @@ npm run play</code></pre>
         <table class="ref-table" id="runtime-api">
           <thead><tr><th scope="col">Use</th><th scope="col">Scene hooks and threefold/runtime exports</th></tr></thead>
           <tbody>
-            <tr><td>Scene callbacks</td><td><code>init</code>, <code>onLoad</code>, <code>update</code>, <code>onAnimation</code>, <code>onUse</code>, <code>onMessage</code>, <code>onInput</code>, <code>onInputFocus</code>, <code>onWindow</code>, <code>onDefoldMessage</code></td></tr>
+            <tr><td>Scene callbacks</td><td><code>init</code>, <code>onLoad</code>, <code>update</code>, <code>onAnimation</code>, <code>onUse</code>, <code>onMessage</code>, <code>onInput</code>, <code>onInputFocus</code>, <code>onWindow</code>, <code>onDefoldMessage</code>, <code>onDestroy</code></td></tr>
             <tr><td>Script and state</td><td><code>defineScript</code>, <code>clock</code>, <code>emit</code>, <code>save</code></td></tr>
             <tr><td>Objects and messages</td><td><code>object</code>, <code>objects</code>, <code>send</code>, <code>setEnabled</code>, <code>meshes</code></td></tr>
+            <tr><td><a href="docs/spawning.html">Spawned objects</a></td><td><code>spawnObject</code>, <code>cloneObject</code>, <code>reparentObject</code>, <code>destroyObject</code></td></tr>
+            <tr><td><a href="docs/instancing.html#reuse-pool-slots">Instance pools</a></td><td><code>acquireInstance</code>, <code>updateInstance</code>, <code>releaseInstance</code></td></tr>
             <tr><td>Model instances</td><td><code>getInstanceCount</code>, <code>getInstance</code>, <code>setInstanceTransform</code>, <code>setInstanceColor</code>, <code>setInstanceVisible</code></td></tr>
             <tr><td>Input capture</td><td><code>captureInput</code>, <code>inputFocus</code></td></tr>
             <tr><td>Player and picking</td><td><code>player</code>, <code>publishPlayer</code>, <code>playerClearance</code>, <code>pick</code>, <code>rayHits</code>, <code>aimPoint</code>, <code>useObject</code></td></tr>
@@ -260,6 +281,7 @@ npm run play</code></pre>
           <tr><td><code>init [dir] [--quickstart id] [--set key=value] [--force]</code></td><td>Scaffold a standalone ThreeFold game project with starter scene, script, <code>AGENTS.md</code>, and skill.</td></tr>
           <tr><td><code>skill [show|install]</code></td><td>Show or install the portable ThreeFold Agent Skill (<code>--claude</code>, <code>--project</code>, or global).</td></tr>
           <tr><td><code>--version</code></td><td>Print the installed SDK version.</td></tr>
+          <tr><td><code>update [--check] [--project|--global]</code></td><td>Check or update the CLI and SDK. Use <code>--project</code> in scripts to require a game folder.</td></tr>
           <tr><td><code>setup [--no-browser]</code></td><td>Prepare Defold’s builder and optionally Chromium.</td></tr>
           <tr><td><code>doctor</code></td><td>Verify Java, <code>bob.jar</code>, Node, Three.js, Playwright, Chromium, and preview project.</td></tr>
           <tr><td><code>list generators</code></td><td>List generator source IDs and related games.</td></tr>
@@ -291,7 +313,8 @@ npm run play</code></pre>
         <li><a href="docs/generators.html">Studio and generators</a></li>
         <li><a href="docs/agent-guide.html">Coding agents</a></li>
         <li><a href="docs/authoring.html">Authoring with Three.js</a></li>
-        <li><a href="docs/instancing.html">GPU instancing</a></li>
+        <li><a href="docs/instancing.html">GPU instancing and pools</a></li>
+        <li><a href="docs/spawning.html">Spawning objects from TypeScript</a></li>
         <li><a href="docs/scripting.html">Gameplay scripting</a></li>
         <li><a href="docs/components.html">Defold components</a> (game builds, HUD and custom entry points)</li>
         <li><a href="docs/verification.html">Testing and verification</a></li>

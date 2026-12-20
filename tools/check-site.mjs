@@ -216,13 +216,18 @@ try {
   assert.equal(await movie.evaluate(v => getComputedStyle(v).opacity), '0');
   await page.screenshot({ path: path.join(out, 'hero.png') });
   const prompt = fs.readFileSync(path.join(dest,'install.txt'), 'utf8').trim();
+  assert.match(prompt, /threefold update --global --check --json/);
   assert.match(prompt, /npm install -g https:\/\/threefold\.build\/downloads\/threefold\.tgz/);
   assert.match(prompt, /threefold doctor --json/);
   await page.context().grantPermissions(['clipboard-read','clipboard-write'], { origin });
   for (const route of ['/index.html', '/docs.html#getting-started']) {
     await visit(route);
     assert.equal(await page.locator('#install-prompt').textContent(), prompt);
-    if (route.startsWith('/docs')) assert.ok(await page.locator('#sdk-setup ~ #install-with-agent').isVisible());
+    if (route.startsWith('/docs')) {
+      assert.ok(await page.locator('#sdk-setup ~ #install-with-agent').isVisible());
+      assert.match(await page.locator('#sdk-updates + p').innerText(), /threefold update --check/);
+      assert.match(await page.locator('#sdk-updates + p + p').innerText(), /threefold update --global/);
+    }
     assert.doesNotMatch(await page.locator('body').textContent(), /git clone|npm link/);
     for (const button of await page.locator('[data-copy-prompt]').all()) {
       await button.click();

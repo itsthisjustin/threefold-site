@@ -114,8 +114,10 @@ async function writeSite(dest) {
     return { ...entry, source: '/' + rel };
   });
   copy('scenes/lib/soundtrack.js');
-  copy('scenes/instances.js'); // linked from the authoring and instancing guides
-  copy('scenes/instance_controls.js'); // linked from the instancing guide
+  // Publish the examples linked by the guides, including local imports.
+  for (const example of ['instances.js', 'instance_controls.js', 'instance_pool.js',
+    'pines.js', 'freight.js', 'scripts/instances.ts', 'scripts/pool.ts', 'scripts/parcel.ts', 'scripts/wagon.ts'])
+    copy('scenes/' + example);
   write('api/studio.json', JSON.stringify({ selected: 'gen.deck', entries: catalog, initial: {} }));
 }
 
