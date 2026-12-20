@@ -464,6 +464,22 @@ try {
     if (name === 'studio') await ready();
     await page.screenshot({ path: path.join(out,name + '-mobile.png'), fullPage: name === 'studio' });
   }
+  for (const width of [320, 390, 900, 1081, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await visit('/#editor');
+    assert.equal(await page.locator('.editor-nav').getAttribute('href'), '#editor');
+    const download = page.locator('#editor a[download]');
+    assert.equal(await download.getAttribute('href'), 'https://threefold.build/downloads/ThreeFold-Editor-mac.zip');
+    assert.ok(await download.isVisible());
+    await page.locator('#editor .editor-preview img').evaluate(img => img.decode());
+    await page.locator('#editor summary').click();
+    assert.ok(await page.locator('#editor details[open] a').first().isVisible());
+    assert.ok(await page.evaluate(() => document.querySelector('.nav-inner').scrollWidth <= innerWidth + 1));
+    await page.locator('#editor summary').click();
+    if (width === 1440 || width === 390) {
+      await page.locator('#editor').screenshot({path:path.join(out, 'editor-' + width + '.png')});
+    }
+  }
   assert.deepEqual(issues, []);
   console.log('Checked ' + guides.length + ' guide pages at desktop and phone sizes.');
   console.log('Checked ' + local.size + ' local link destinations and ' + catalog.entries.length + ' Studio items.');

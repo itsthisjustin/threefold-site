@@ -44,7 +44,7 @@
       </nav>
       <div class="nav-actions">
         <a class="btn sm" href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn sm mono" href="llms.txt">llms.txt</a>
+        <a class="btn sm editor-nav" href="#editor"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download Editor</a>
       </div>
     </div>
   </header>
@@ -147,6 +147,27 @@
             <span>2.5D Platformer</span>
           </button>
         </div>
+      </div>
+    </section>
+
+    <section class="section editor" id="editor" aria-labelledby="editor-title">
+      <div class="container editor-layout">
+        <div class="sec-head">
+          <div class="sec-kicker">Mac preview</div>
+          <h2 id="editor-title">ThreeFold Editor</h2>
+          <p>Edit scenes, set breakpoints, and run your Defold game on a Mac or phone. Ask an agent for help and review its changes before applying them.</p>
+          <p>For ThreeFold games, open the TypeScript source or the exported Defold project.</p>
+          <a class="btn primary" href="https://threefold.build/downloads/ThreeFold-Editor-mac.zip" download aria-describedby="editor-requirements"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Mac</a>
+          <div id="editor-requirements">Apple silicon · macOS 13 or later · ZIP</div>
+          <details>
+            <summary>Installation and updates</summary>
+            <p>Unzip the download and drag ThreeFold Editor into Applications. Install <a href="https://defold.com/download/">Defold</a> for builds, debugging and engine tools. For ThreeFold projects, follow the <a href="docs.html#getting-started">SDK setup guide</a>.</p>
+            <p>SoFriendly signs each release and submits it to Apple for notarization. Use the ThreeFold Editor menu to check for updates or change automatic updates. This preview is still adding Defold features, so keep your project under version control.</p>
+          </details>
+        </div>
+        <a class="editor-preview" href="images/threefold-editor.webp" target="_blank" rel="noopener" aria-label="View the full-size scene editor screenshot in a new tab">
+          <img src="images/threefold-editor.webp" alt="A locomotive selected in the ThreeFold scene editor, with the collection outline, transform controls and script properties visible." width="1694" height="1188" loading="lazy" />
+        </a>
       </div>
     </section>
 

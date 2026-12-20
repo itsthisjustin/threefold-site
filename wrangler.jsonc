@@ -1,12 +1,16 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "threefold-site",
+  "main": "worker/releases.mjs",
+  "r2_buckets": [{ "binding": "EDITOR_RELEASES", "bucket_name": "threefold-editor-releases" }],
   "compatibility_date": "2026-12-19",
   "build": {
     "command": "npm run site:build"
   },
   "assets": {
-    "directory": "./.cache/site-dist"
+    "directory": "./.cache/site-dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/downloads/*", "/updates/editor/*"]
   },
   "routes": [
     {

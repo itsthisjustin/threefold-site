@@ -188,6 +188,44 @@ nav.nav-links a.active { color: var(--text); background: rgba(255, 255, 255, 0.0
 .btn.sm { padding: 7px 14px; font-size: 0.84rem; border-radius: 8px; }
 .btn.mono { font-family: var(--mono); font-size: 0.8rem; font-weight: 450; color: var(--text-2); }
 
+/* Native editor */
+.editor-nav { background: #f3f3f6; color: #101015; border-color: transparent; }
+.editor-nav:hover { background: #fff; }
+.editor { scroll-margin-top: 52px; overflow: clip; }
+.editor-layout { display: grid; grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.3fr); gap: 58px; align-items: center; }
+.editor .sec-head { margin: 0; }
+.editor .sec-head p + p { margin-top: 14px; }
+.editor .btn { margin-top: 26px; }
+#editor-requirements { margin-top: 12px; font-size: .82rem; color: var(--text-2); }
+.editor details { margin-top: 22px; }
+.editor summary { font-size: .88rem; font-weight: 500; cursor: pointer; width: fit-content; }
+.editor summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.editor .sec-head details p { margin-top: 10px; font-size: .9rem; }
+.editor-preview { display: block; position: relative; cursor: zoom-in; }
+.editor-preview::before {
+  content: ""; position: absolute; inset: -15px; border-radius: 35%;
+  background: var(--holo); opacity: .19; filter: blur(66px); pointer-events: none;
+}
+.editor-preview img {
+  position: relative; display: block; width: 100%; height: auto; border-radius: 13px;
+  border: 1px solid var(--line-2); box-shadow: 0 20px 45px rgba(0,0,0,.52);
+}
+@media (max-width: 1080px) {
+  .site-header:has(.editor-nav) .nav-links { display: none; }
+}
+@media (max-width: 900px) {
+  .editor-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .editor-preview { max-width: 680px; }
+}
+@media (max-width: 470px) {
+  .nav-actions:has(.editor-nav) .btn:not(.editor-nav) { display: none; }
+  .site-header:has(.editor-nav) .nav-inner { gap: 8px; }
+  .nav-actions .editor-nav { padding: 7px 10px; font-size: .8rem; }
+}
+@media (max-width: 355px) {
+  .editor-nav svg { display: none; }
+}
+
 /* Hero */
 .hero { position: relative; padding: 76px 0 84px; overflow: hidden; }
 .hero::before {                 /* the dot matrix behind the devices */

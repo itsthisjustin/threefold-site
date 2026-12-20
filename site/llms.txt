@@ -11,6 +11,10 @@ Run threefold build from the game root with threefold.config.ts for a native rel
 
 Write game behavior in TypeScript, including UI, input, saves and camera logic. Attach scene scripts and check the `scripts` list in `threefold validate <scene> --json`, or use `buildComponents` from `threefold/components` for projects with their own Defold collection (see `docs/components.md`). Keep Lua and renderer implementation in the SDK. Flag missing capabilities instead of building a separate Defold host for the game.
 
+## ThreeFold Editor
+
+[Download the Mac preview](https://threefold.build/#editor) for Apple silicon and macOS 13 or later. Open a Defold project, a ThreeFold source folder or its exported Defold project. Install Defold for engine builds and debugging. The desktop editor checks for signed updates. The CLI and browser Studio work independently.
+
 ## Procedural authoring
 
 Open [Silverscreen in Studio](https://threefold.build/studio?silverscreen=ocean&t=3) for [Gökay Aydoğan’s procedural films](https://github.com/gokayfem/silverscreen). See [Silverscreen in Defold](docs/generators.md#run-the-same-film-in-defold) for the local import and playable deck. For editable terrain use `gen.landscape`.
