@@ -66,21 +66,19 @@
     <article class="docs-content">
       <h1>ThreeFold Documentation</h1>
       <p>
-        Build a 3D game in <strong>Three.js</strong> and <strong>TypeScript</strong>. Start with a <a href="#quickstarts">playable game</a>, change a level and <a href="#the-loop">run a playtest</a> from the terminal.
+        Build 3D games in <strong>Three.js</strong> and <strong>TypeScript</strong>, then ship native builds for <a href="index.html#platforms">desktop, mobile, and consoles</a> with <strong>no web runtime or dependencies</strong>—plus HTML5 from the same project. Start from a <a href="#quickstarts">playable starter</a> and <a href="#the-loop">playtest from the CLI</a>.
       </p>
-
-      <p>Ship native games for <a href="index.html#platforms">desktop, mobile, and consoles</a> with <strong>no web runtime or web dependencies.</strong> ThreeFold prepares your scenes and compiles TypeScript to Lua for Defold, the native engine that runs your game. You can also build an HTML5 version for browsers from the same project.</p>
-      <p>See <a href="docs/threefold-vs-threert.html">ThreeFold vs. ThreeRT</a> for a comparison of development, playtesting and publishing.</p>
+      <p>ThreeFold compiles scenes and TypeScript to native Defold resources and Lua. See <a href="docs/threefold-vs-threert.html">ThreeFold vs. ThreeRT</a> for an engine comparison.</p>
 
       <h2 id="getting-started">Getting Started</h2>
       <h3 id="sdk-setup">Install from the terminal</h3>
-      <p>Use <a href="https://nodejs.org/en/download">Node.js 23.6+</a> with npm and <strong>Java 25+</strong>. On Apple silicon, <strong>Help → Game Tools…</strong> in ThreeFold Editor supplies Java and the builder. The CLI also supports a JDK on your PATH or <code>JAVA=/path/to/java</code>.</p>
+      <p>Requires <a href="https://nodejs.org/en/download">Node.js 23.6+</a> (with npm) and <strong>Java 25+</strong>. On Apple silicon, <strong>Help → Game Tools…</strong> in ThreeFold Editor supplies Java and the builder; otherwise use a JDK on <code>PATH</code> or <code>JAVA=/path/to/java</code>.</p>
       <div class="code-wrap">
         <div class="code-bar"><span>Install the CLI and verify setup</span><button class="copy-btn">Copy</button></div>
         <pre><code><!-- install-command --></code></pre>
       </div>
-      <p>Setup reuses Game Tools when available. Otherwise it downloads Defold’s pinned builder and verifies its SHA-256. It installs Chromium for headless tests. For compilation only, use <code>threefold setup --no-browser</code>. The browser check in <code>doctor</code> can then report a missing browser.</p>
-      <p>If npm cannot write to its global directory on macOS or Linux, use <code>npm install -g --prefix "$HOME/.local" https://threefold.build/downloads/threefold.tgz</code> and put <code>$HOME/.local/bin</code> on your PATH. <a href="https://threefold.build/downloads/threefold.json">CLI version and checksum</a></p>
+      <p>Setup reuses Game Tools when present, or downloads Defold’s pinned builder (SHA-256 verified) and Chromium for headless tests. Pass <code>threefold setup --no-browser</code> for compile-only setups.</p>
+      <p>If global npm writes are blocked, run <code>npm install -g --prefix "$HOME/.local" https://threefold.build/downloads/threefold.tgz</code> and add <code>$HOME/.local/bin</code> to <code>PATH</code>. (<a href="https://threefold.build/downloads/threefold.json">CLI version &amp; checksum</a>)</p>
       <h3 id="install-with-agent">Install with your coding agent</h3>
       <p>Paste this prompt into Codex, Claude Code, Antigravity or another coding agent with terminal access.</p>
       <div class="agent-prereq lit">
@@ -88,13 +86,12 @@
         <button type="button" class="btn primary" data-copy-prompt aria-live="polite">Copy agent prompt</button>
       </div>
       <h3 id="editor-setup">ThreeFold Editor on Mac</h3>
-      <p><a href="index.html#editor">Download the editor</a> for Apple silicon on macOS 13 or later. Unzip it and drag ThreeFold Editor into Applications. Open <code>game.project</code> to work on an existing Defold game. You can build and debug it without installing the Defold editor, Node.js or the ThreeFold SDK.</p>
-      <p>On first launch, choose <strong>Download</strong> if prompted. This installs the engine, builder, Java runtime and Lua tools in your user account. The 269 MB download comes from the <a href="https://github.com/defold/defold/releases/tag/1.14.2">Defold Foundation</a>. To set up offline, choose <strong>Help → Game Tools… → From Disk…</strong> and select the official <code>Defold-arm64-macos.dmg</code> for 1.14.2. ThreeFold can also use an existing local installation.</p>
-      <p>On macOS 13.5 or later, choose <strong>Help → ThreeFold CLI… → Install CLI</strong> to install a private copy of Node.js and the SDK. The editor prefers your game’s local CLI. <strong>Copy terminal setup</strong> makes the private CLI available in one shell session. <strong>Copy agent prompt</strong> gives you instructions for a standalone install. Skip this step for plain Defold projects.</p>
-      <p>For a ThreeFold game, install the project’s SDK dependencies and open <code>threefold.config.ts</code> to edit the source. Choose <strong>Defold Export…</strong> to inspect the generated project. A new export can replace generated files, so keep lasting changes in the source. Agents are optional in both modes.</p>
-      <p>The ThreeFold Editor menu lets you check for updates, disable automatic checks or turn off automatic installation. By default, the editor checks daily and installs downloaded updates when you quit.</p>
+      <p><a href="index.html#editor">Download the editor</a> (Apple silicon, macOS 13+), unzip, and drag to Applications. Open any <code>game.project</code> to build and debug plain Defold projects without the Defold editor, Node.js, or the ThreeFold SDK.</p>
+      <p>On first launch, choose <strong>Download</strong> to install the <a href="https://github.com/defold/defold/releases/tag/1.14.2">Defold 1.14.2</a> engine, builder, Java runtime, and Lua tools (269 MB). For offline setup, use <strong>Help → Game Tools… → From Disk…</strong> with <code>Defold-arm64-macos.dmg</code>.</p>
+      <p>On macOS 13.5+, <strong>Help → ThreeFold CLI… → Install CLI</strong> installs a private Node.js and SDK copy (with <strong>Copy terminal setup</strong> and <strong>Copy agent prompt</strong>). Skip this for plain Defold projects.</p>
+      <p>For ThreeFold projects, open <code>threefold.config.ts</code> to edit source, or choose <strong>Defold Export…</strong> to inspect the generated project (keep lasting edits in source). The editor checks daily for signed updates and installs them on quit; both can be toggled in the app menu.</p>
       <h3 id="first-game">Create your first game</h3>
-      <p>Create a Bellwether starter in a new folder, build it for the host, test gameplay and serve a playable web build. The generated project pins the SDK version in <code>package.json</code>.</p>
+      <p>Scaffold Bellwether in a new folder, build, run tests, and serve a web preview. The project pins its SDK version in <code>package.json</code>.</p>
       <div class="code-wrap">
         <div class="code-bar"><span>Create and play Bellwether</span><button class="copy-btn">Copy</button></div>
         <pre><code>threefold init my-game
@@ -107,11 +104,11 @@ npm run play</code></pre>
       </div>
 
       <h3 id="sdk-updates">Update the CLI and SDK</h3>
-      <p>The CLI and SDK ship together. Run <code>threefold update --check</code> inside a game to see its installed, pinned and published versions. Run <code>threefold update</code> to update that game. Commit <code>package.json</code> and <code>package-lock.json</code> together.</p>
-      <p>Use <code>threefold update --global</code> to update the standalone CLI for new games. Existing games keep their pins. For versions before 0.1.2, repeat the <a href="#sdk-setup">global npm install</a> once. See <a href="docs/cli.html#update-the-cli-and-sdk">how updates work</a> for linked checkouts and editor installations.</p>
+      <p>Run <code>threefold update --check</code> inside a game to compare installed, pinned, and published versions, or <code>threefold update</code> to bump the project (commit <code>package.json</code> and <code>package-lock.json</code> together).</p>
+      <p>Run <code>threefold update --global</code> to update the standalone CLI for new projects while leaving existing pins untouched. Pre-0.1.2 installs need one <a href="#sdk-setup">global npm install</a>. See <a href="docs/cli.html#update-the-cli-and-sdk">update details</a>.</p>
 
       <h2 id="quickstarts">Starter Games</h2>
-      <p>Try <code>threefold play starter.railway</code> for one game or run <code>npm run arcade</code> from the SDK checkout to build all five. Open the printed URL to play. Run <code>npm run arcade:check</code> for controls and <code>npm run arcade:tours</code> for the full walkthroughs. The links below open the artwork in Studio. Add <code>--quickstart</code> and the ID to <code>threefold init my-game</code> to create an editable copy.</p>
+      <p>Play one starter with <code>threefold play starter.railway</code>, or run <code>npm run arcade</code> from the SDK checkout to build all five (<code>arcade:check</code> and <code>arcade:tours</code> verify them). Pass <code>--quickstart &lt;id&gt;</code> to <code>threefold init my-game</code> for an editable copy.</p>
       <div class="table-scroll"><table class="ref-table">
         <thead><tr><th>Studio preview</th><th>Quickstart ID</th><th>First objective</th></tr></thead>
         <tbody>
@@ -123,13 +120,10 @@ npm run play</code></pre>
         </tbody>
       </table></div>
       <img class="docs-figure" src="images/bellwether-starter.webp" alt="Bellwether’s radio bench and dispatch terminal beside the depot window" width="1040" height="585" loading="lazy" />
-      <p>On touchscreens, tap the CRT, use the left stick to move and drag to look. Tap the drawer, the fuse and the printed frequency on the radio. Tap Call to connect. The <a href="docs/scripting.html#extending-the-first-person-controller">first-person controller guide</a> explains how picking works. On desktop, F controls the chest light or leaves an inspection.</p>
-      <p>All five games have <a href="docs/starters.html#playing-with-a-controller">controller layouts</a>. Use both sticks to walk and look in Bellwether or move and fire in Last Stop. After Hours, Pixel Vale and Last Stop pause if the controller disconnects.</p>
-      <p>For the desk lamp and crate example, use <code>--quickstart room</code>. The <a href="docs/starters.html">starter guide</a> covers controls, source files, parameters and tests.</p>
+      <p>All five games support touch, keyboard/mouse, and <a href="docs/starters.html#playing-with-a-controller">controllers</a>. See the <a href="docs/scripting.html#extending-the-first-person-controller">first-person controller guide</a> for Bellwether’s tap picking, or use <code>--quickstart room</code> for the minimal lamp-and-crate example. Full controls and files are in the <a href="docs/starters.html">starter guide</a>.</p>
 
       <h2 id="studio">Studio &amp; Generators</h2>
-      <p><a href="studio.html">Open Studio in your browser</a> to change the seed, shape a model and keep variations side by side. Save a recipe for later, export the visible art as a GLB or copy the command that creates a game with your chosen settings.</p>
-      <p>The web preview renders Three.js artwork. Use <code>npm run play</code> for TypeScript gameplay in Defold. After SDK setup you can run the same tools locally, including on your own scenes.</p>
+      <p><a href="studio.html">Open Studio in your browser</a> to tweak seeds, compare variations, save recipes, export GLBs, or copy an <code>init</code> command. Studio previews Three.js art; run <code>npm run play</code> for Defold gameplay.</p>
       <div class="code-wrap">
         <div class="code-bar"><span>Explore the library locally</span><button class="copy-btn">Copy</button></div>
         <pre><code>threefold list generators
@@ -267,11 +261,9 @@ npx threefold tour node_modules/threefold/scenes/freight.js --tour delivery</cod
       </ul>
 
       <h2 id="verification">Tours &amp; Verification</h2>
-      <p>Tours run in fresh Defold game instances (<code>--target defold</code> for headless HTML5, <code>--target native</code> for macOS desktop). Native tours that require input are unverified by default. Use <a href="docs/verification.html#native-action-tests"><code>--target native --native-input actions</code></a> to send the bound actions to the script host. Check OS and device input separately. Native screenshots on macOS require Screen Recording permission. Use <code>walk</code>, <code>look</code>, <code>use</code>, <code>input</code>, <code>settle</code>, <code>wait</code>, <code>reload</code>, <code>reset</code>, and <code>assert</code> (inventory, objects, lights, player, ordered events, counts, animations, morphs, instances, sounds, audio RMS).</p>
-      <p>A tour can be a function of the same parameters used to build the scene. Use <code>until</code> for a matching Defold state, <code>input.until</code> to release a key or stick when the player reaches a position, <code>input.click</code> for a pointer action or <code>input.touch</code> for a tap or swipe. See <a href="docs/verification.html#testing-generated-layouts">testing generated layouts</a>.</p>
-      <p>Test After Hours in portrait with <code>threefold tour starter.skate --tour fingerboard --viewport 390x844</code>. The <a href="docs/verification.html#testing-a-phone-viewport">viewport guide</a> also covers rotation and replay.</p>
-      <p>Run <code>threefold tour starter.wave_shooter --tour controller</code> to test aiming, disconnect and restart with a <a href="docs/verification.html#testing-controller-input">simulated standard controller</a>. Check the physical device separately. Validation flags unknown assertions and malformed gestures before the game builds.</p>
-      <p>Record keyboard, pointer, wheel, touch and standard gamepad input with or without the first-person player. Capture human play or input-only tours with <code>threefold record</code> and replay deterministically with <code>threefold replay</code>. Verify art substitution with <code>threefold compare &lt;scene&gt; --behavior</code>.</p>
+      <p>Tours run in fresh Defold builds (<code>--target defold</code> for headless HTML5, <code>--target native</code> for macOS). For desktop input, pass <a href="docs/verification.html#native-action-tests"><code>--target native --native-input actions</code></a> (native screenshots require macOS Screen Recording permission). Steps include <code>walk</code>, <code>look</code>, <code>use</code>, <code>input</code>, <code>settle</code>, <code>wait</code>, <code>reload</code>, <code>reset</code>, and <code>assert</code> (inventory, objects, lights, player, events, counts, animations, morphs, instances, sounds, audio RMS).</p>
+      <p>Tours can be parameterized functions of scene params, with <code>until</code>, <code>input.until</code>, <code>input.click</code>, and <code>input.touch</code> (<a href="docs/verification.html#testing-generated-layouts">generated layouts</a>). Test phone layouts with <code>--viewport 390x844</code> (<a href="docs/verification.html#testing-a-phone-viewport">viewports</a>) and <a href="docs/verification.html#testing-controller-input">simulated controllers</a> via <code>--tour controller</code>.</p>
+      <p>Record keyboard, mouse, wheel, touch, and gamepad sessions with <code>threefold record</code>, replay deterministically with <code>threefold replay</code>, and verify graybox/final art substitution with <code>threefold compare &lt;scene&gt; --behavior</code>.</p>
 
       <h2 id="cli">CLI Reference</h2>
       <div class="table-scroll"><table class="ref-table">
