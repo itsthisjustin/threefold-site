@@ -223,6 +223,8 @@ try {
   for (const route of ['/index.html', '/docs.html#getting-started']) {
     await visit(route);
     assert.equal(await page.locator('#install-prompt').textContent(), prompt);
+    assert.equal(await page.locator('.agent-prereq [data-copy-prompt]').count(), 1);
+    assert.equal(await page.locator('.agent-prereq a[href="install.txt"]').count(), 0);
     if (route.startsWith('/docs')) {
       assert.ok(await page.locator('#sdk-setup ~ #install-with-agent').isVisible());
       assert.match(await page.locator('#sdk-updates + p').innerText(), /threefold update --check/);
@@ -237,6 +239,7 @@ try {
   }
   await visit('/index.html');
   assert.equal(await page.locator('#install details, #install summary').count(), 0);
+  assert.doesNotMatch(await page.locator('#install').innerText(), /Requires Node\.js|Setup instructions/);
   assert.doesNotMatch(await page.locator('#install').innerText(), /Install from the terminal/i);
   assert.ok(await page.locator('#term-copy').isVisible());
   assert.ok(await page.locator('#install > .terminal-install + .agent-install [data-copy-prompt]').isVisible());
