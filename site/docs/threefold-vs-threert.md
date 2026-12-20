@@ -5,18 +5,22 @@ own, and automated playtests you can run after every change.**
 
 Start with one of [five games](starters.md) that already support touch,
 keyboard and controllers. Build your own levels in Three.js, change the
-rules in TypeScript and share a web build with friends. When you’re ready
-for a desktop or mobile release, keep the same levels and gameplay code.
-ThreeFold generates a project for Defold, the game engine that runs the
-game and packages it for each platform.
+rules in TypeScript and share a web build with friends.
+
+**Ship native games for desktop, mobile, and consoles with no web runtime
+or web dependencies.** ThreeFold converts your scenes into game resources
+and compiles TypeScript to Lua. Defold, the native game engine, runs your
+game without a browser, WebView or JavaScript engine. Three.js and Node.js
+stay on your development machine.
 
 You or your coding agent can also [automate a playtest](verification.md#2-scripted-gameplay-tours-tour).
 For example, after changing the layout of a station, run the game and
 check that the player can still reach a drawer, pick up the fuse inside
 and finish the puzzle. The test reports which step failed.
 
-[**ThreeRT**](https://github.com/meshy-dev/ThreeRT) is a good fit if
-you already have a Three.js game and want to keep its JavaScript game
+[**ThreeRT**](https://github.com/meshy-dev/ThreeRT) also builds standalone
+native apps. Its [desktop runtime](https://github.com/meshy-dev/ThreeRT/blob/main/docs/RENDERING-METHODS.md)
+runs JavaScript, a good fit if you want to keep an existing Three.js game
 loop. It also offers hardware ray tracing on supported GPUs.
 
 ## Build a level with repeated objects

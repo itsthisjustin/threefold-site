@@ -1,13 +1,13 @@
 # ThreeFold
 
-> Build 3D games with Three.js and TypeScript, automate playtests and ship web, desktop and mobile versions from one project.
+> Build in Three.js and TypeScript. Ship native games for desktop, mobile, and consoles with no web runtime or web dependencies.
 > Website: https://threefold.build | Repository: https://github.com/itsthisjustin/threefold
 
 ThreeFold provides five playable starter games with keyboard, touch and controller support. You or a coding agent can change a level, run a scripted playtest in the built game and check the result from the terminal. ThreeFold compiles the world and gameplay into a project for Defold, the engine that runs the game and packages it for each platform. TypeScript gameplay compiles to Lua.
 
 The SDK supports glTF, PBR materials, automatic GPU instancing for ordinary meshes and `THREE.InstancedMesh`, object factories, clustered point and spot lights up to 128 per cell, trilinear L2 SH light probe grids, custom ShaderMaterial GLSL, declared render passes, shadow maps, render targets, post-processing, animations, rigs, GPU skinning, morph targets, sound and first-person viewmodels. The CLI supports headless HTML5 runs, native macOS tours, Three.js vs Defold pixel diffs and frame-locked HTML5 input replays.
 
-Three.js, Node, and TypeScript are development tools only. Use Defold to package and test releases on desktop, mobile, web, and consoles. Console builds require platform approval and SDK access.
+Three.js, Node.js and the TypeScript compiler run during development. Native games run on Defold and Lua without a browser, WebView or JavaScript engine. The separate HTML5 target uses a browser, JavaScript loading code, WebAssembly and WebGL. Console builds require platform approval and SDK access.
 
 Run `threefold build` from the game root with `threefold.config.ts` for a native release, add `--target html5` for web, or pass `--project-only --variant debug --entry game` to export `.build/project` with `.threefold-debug.json` TypeScript line maps without running Bob. Use `limits: { textureSize }` to cap ordinary world texture dimensions per target. Opt-in post-processing (`effects`: `scale`, `ao`, `bloom`, `grade`, `blur`, `sky`, `bodycam`) installs only the selected passes and samplers. Custom `main` and `buildComponents` scripts can import `setCamera` (with `exposure` and `ortho`), `setSpotlight`, and the Model instance controls (`getInstanceCount`, `getInstance`, `setInstanceTransform`, `setInstanceColor`, `setInstanceVisible`) from `threefold/runtime`. See `docs/components.md` for project settings and `docs/instancing.md` for shared and editable `InstancedMesh` sets (`'auto'`, `'expanded'`, `'dynamic'`, `'pool'`) and custom-collection helpers (`bakeColorBuffer`, `colorBufferGLB`, `withInstancePasses`).
 
