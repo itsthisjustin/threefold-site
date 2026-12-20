@@ -7,8 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { buildSite } from '../tools/build-site.mjs';
-import { stageBuild } from '../tools/stage-build.mjs';
-import { parseParameters } from '../packages/authoring/params.mjs';
+import { parseParameters } from '../sdk/packages/authoring/params.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = file => fs.readFileSync(file, 'utf8');
@@ -17,7 +16,7 @@ const site = path.join(root, 'site');
 test('workbench copies the actual room quickstart files and tour', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'threefold-workbench-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const init = spawnSync(path.join(root, 'bin/threefold'), ['init', dir, '--quickstart', 'room'], { encoding: 'utf8' });
+  const init = spawnSync(path.join(root, 'sdk/bin/threefold'), ['init', dir, '--quickstart', 'room'], { encoding: 'utf8' });
   assert.equal(init.status, 0, init.stderr);
   const examples = vm.runInNewContext(read(path.join(site, 'app.js')) + '\nCODE_EXAMPLES', {
     document: { addEventListener() {} },
@@ -26,19 +25,6 @@ test('workbench copies the actual room quickstart files and tour', t => {
   assert.equal(examples.world.lines.join('\n'), scene);
   assert.equal(examples.script.lines.join('\n'), read(path.join(dir, 'scripts/lamp.ts')).trimEnd());
   assert.equal(examples.tour.lines.join('\n'), scene.slice(scene.indexOf('export const tours')));
-});
-
-test('staging builds drops stale files and restores the previous directory after a failed replacement', async t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'threefold-stage-'));
-  t.after(() => fs.rmSync(dir, {recursive:true,force:true}));
-  const dest = path.join(dir,'output');
-  await stageBuild(dest, d => fs.writeFileSync(path.join(d,'old'),'original'));
-  await assert.rejects(stageBuild(dest, async () => { throw Error('broken input'); }), /broken input/);
-  await assert.rejects(stageBuild(dest, d => fs.rmdirSync(d)), {code:'ENOENT'});
-  assert.equal(read(path.join(dest,'old')), 'original');
-  await stageBuild(dest, d => fs.writeFileSync(path.join(d,'new'),'ready'));
-  assert.deepEqual(fs.readdirSync(dest),['new']);
-  assert.deepEqual(fs.readdirSync(dir),['output']);
 });
 
 test('website links resolve inside the published site, including guide and section links', async t => {
@@ -80,12 +66,15 @@ test('website links resolve inside the published site, including guide and secti
     }
   }
   assert.deepEqual(publicTools, new Set(catalog.entries.map(e => e.id)));
-  assert.ok(!fs.existsSync(path.join(site, 'packages/preview/browser/server.mjs')));
+  for (const file of ['docs/media/bellwether.gif', 'vendor/three.LICENSE', 'AGENTS.md',
+    'skills/threefold/SKILL.md', 'stdlib/postfx/README.md']) assert.ok(fs.statSync(path.join(site, file)).isFile());
+  for (const file of ['sdk', '.git', 'node_modules', 'tools', 'packages/preview/browser/server.mjs'])
+    assert.ok(!fs.existsSync(path.join(site, file)), file);
   assert.ok(!read(path.join(site, 'api/studio.json')).includes(root));
 });
 
 test('the site lists every declared scene callback and runtime function exactly once', () => {
-  const code = ['runtime','presentation'].map(name => read(path.join(root,'packages/scripts/types',name+'.d.ts'))).join('\n');
+  const code = ['runtime','presentation'].map(name => read(path.join(root,'sdk/packages/scripts/types',name+'.d.ts'))).join('\n');
   const iface = code.match(/export interface Script<[^\n]+?\{([\s\S]*?)\n  \}/)[1];
   const hooks = [...iface.matchAll(/^    (\w+)\?\(self:/gm)].map(m => m[1]);
   const api = [...code.matchAll(/^  export function (\w+)/gm)].map(m => m[1]);

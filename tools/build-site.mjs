@@ -5,12 +5,13 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripTypeScriptTypes } from 'node:module';
-import { stageBuild } from './stage-build.mjs';
+import { stageBuild } from '../sdk/tools/stage-build.mjs';
 import { renderGuides } from './render-guides.mjs';
-import { studioEntries, quickstarts } from '../packages/cli/starters.mjs';
-import { serve } from '../packages/preview/automation/session.mjs';
+import { studioEntries, quickstarts } from '../sdk/packages/cli/starters.mjs';
+import { serve } from '../sdk/packages/preview/automation/session.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const sdk = path.join(root, 'sdk');
 export function buildSite(dest = path.join(root, '.cache/site-dist')) {
   return stageBuild(dest, writeSite);
 }
@@ -21,18 +22,23 @@ async function writeSite(dest) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, data);
   }
-  function read(name) { return fs.readFileSync(path.join(root, name), 'utf8'); }
-  function copy(name, target = name) { write(target, fs.readFileSync(path.join(root, name))); }
+  function read(name) { return fs.readFileSync(path.join(sdk, name), 'utf8'); }
+  function copy(name, target = name) { write(target, fs.readFileSync(path.join(sdk, name))); }
 
   const entries = await studioEntries();
-  fs.cpSync(path.join(root, 'site'), dest, { recursive: true, dereference: true,
-    filter: file => !path.basename(file).startsWith('.') });
+  const publicFiles = { recursive: true, filter: file => !path.basename(file).startsWith('.') };
+  fs.cpSync(path.join(root, 'site'), dest, publicFiles);
+  // Only the published guide sources and agent files belong in the public archive.
+  fs.cpSync(path.join(sdk, 'docs'), path.join(dest, 'docs'), publicFiles);
+  for (const file of ['AGENTS.md', 'skills/threefold/SKILL.md', 'stdlib/postfx/README.md']) copy(file);
   renderGuides(dest);
-  copy('site/images/logo.webp', 'logo.webp');
+  fs.copyFileSync(path.join(dest, 'images/logo.webp'), path.join(dest, 'logo.webp'));
   const base = 'packages/preview/browser/';
   write('studio.html', read(base + 'studio.html').replace('href="/studio"', 'href="/index.html"'));
   for (const script of ['studio.css', 'studio.mjs', 'silverscreen.mjs', 'silverscreen.html', 'app.mjs', 'batch.mjs', 'clips.mjs']) copy(base + script);
 
+  for (const file of ['three.core.js', 'three.module.js']) copy('node_modules/three/build/' + file, 'vendor/' + file);
+  copy('node_modules/three/LICENSE', 'vendor/three.LICENSE');
   const imports = {
     three: '/vendor/three.module.js',
     'three/addons/': '/vendor/addons/',
@@ -45,7 +51,7 @@ async function writeSite(dest) {
     const { version, module } = JSON.parse(read('node_modules/' + name + '/package.json'));
     const url = new URL(module, `https://cdn.jsdelivr.net/npm/${name}@${version}/`).href;
     imports[name] = url;
-    const file = path.join(root, 'node_modules', name, module);
+    const file = path.join(sdk, 'node_modules', name, module);
     integrity[url] = 'sha384-' + createHash('sha384').update(fs.readFileSync(file)).digest('base64');
   }
   for (const name of ['controls/OrbitControls', 'geometries/RoundedBoxGeometry',
@@ -56,7 +62,7 @@ async function writeSite(dest) {
   for (const name of ['scene/ao','scene/uv','compiler/ao','compiler/lighting','compiler/lightgrid'])
     copy('packages/' + name + '.mjs');
   copy('stdlib/flashlight.mjs');
-  for (const file of fs.readdirSync(path.join(root, 'packages/generators'))) {
+  for (const file of fs.readdirSync(path.join(sdk, 'packages/generators'))) {
     if (file === 'catalog.mjs' || !file.endsWith('.mjs')) continue;
     copy('packages/generators/' + file);
     imports['threefold/generators/' + file.slice(0, -4)] = '/packages/generators/' + file;
@@ -70,7 +76,7 @@ async function writeSite(dest) {
     '<script type="importmap">' + JSON.stringify({ imports, integrity }) + '</script>');
   write('preview.html', html);
   const catalog = entries.map(({ file, ...entry }) => {
-    const rel = path.relative(root, file).split(path.sep).join('/');
+    const rel = path.relative(sdk, file).split(path.sep).join('/');
     if (entry.id.startsWith('starter.')) {
       copy(rel);
       const files = quickstarts[entry.starter].files || ['lib/showcase.js', 'showcase_' + entry.starter + '.js'];

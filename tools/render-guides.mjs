@@ -3,10 +3,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Marked, Renderer } from 'marked';
-import { quickstarts } from '../packages/cli/starters.mjs';
-import { covers } from './starter-covers.mjs';
+import { quickstarts } from '../sdk/packages/cli/starters.mjs';
+import { covers } from '../sdk/tools/starter-covers.mjs';
 
 const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+
+// The public guides use full-size gallery art. The SDK's Arcade ships compact covers.
+const artwork = {
+  bellwether: 'bellwether-starter.webp',
+  railway: 'railway.png',
+  skate: 'skate.png',
+  wave_shooter: 'wave-shooter.png',
+  sidescroller: 'sidescroller.png',
+};
 
 function illustration(file,title) {
   if (file==='generators.md' && title==='Optional AstrobotanyJS integration')
@@ -14,7 +23,8 @@ function illustration(file,title) {
   if (file!=='starters.md') return '';
   const id=Object.keys(covers).find(key=>quickstarts[key].title===title);
   if (!id) return '';
-  const [image,genre,alt]=covers[id];
+  const [genre,alt]=covers[id];
+  const image=artwork[id];
   return `<figure class="guide-game">
     <img src="../images/${image}" alt="${escape(alt)}" loading="lazy" width="1280" height="720" />
     <figcaption><span>${genre}</span><a href="../studio.html#item=starter.${id}&amp;params=%7B%7D">Open ${escape(title)} in Studio ↗</a></figcaption>

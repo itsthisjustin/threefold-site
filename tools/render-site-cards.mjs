@@ -2,11 +2,10 @@
 // Both stills are served as ordinary images, including to clients without CSS or JS.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
-import { serve } from '../packages/preview/automation/session.mjs';
+import { serve, launch } from '../sdk/packages/preview/automation/session.mjs';
 
 const site = new URL('../site/', import.meta.url);
-const browser = await chromium.launch();
+const browser = await launch();
 const server = await serve([['/', fileURLToPath(site)]]);
 try {
   const page = await browser.newPage({ viewport: { width: 1536, height: 1024 }, reducedMotion: 'reduce' });

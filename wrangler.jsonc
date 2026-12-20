@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "threefold-site",
+  "compatibility_date": "2026-12-19",
+  "build": {
+    "command": "npm run site:build"
+  },
+  "assets": {
+    "directory": "./.cache/site-dist"
+  },
+  "routes": [
+    {
+      "pattern": "threefold.build",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.threefold.build",
+      "custom_domain": true
+    }
+  ]
+}

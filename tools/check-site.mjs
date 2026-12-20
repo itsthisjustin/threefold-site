@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launch, serve } from '../packages/preview/automation/session.mjs';
+import { launch, serve } from '../sdk/packages/preview/automation/session.mjs';
 import { buildSite } from './build-site.mjs';
 
 const dest = await buildSite();
@@ -29,10 +29,14 @@ try {
     assert.match(integrity[url], /^sha384-/);
     // Keep the check runnable offline. CI exercises the exact files installed
     // by npm. SITE_CDN=live also verifies the public endpoints and CORS.
-    if (process.env.SITE_CDN !== 'live') await page.route(url, route => route.fulfill({
-      path: fileURLToPath(import.meta.resolve(name)), contentType: 'application/javascript',
-      headers: { 'Access-Control-Allow-Origin': '*' },
-    }));
+    if (process.env.SITE_CDN !== 'live') {
+      const folder = fileURLToPath(new URL('../sdk/node_modules/' + name + '/', import.meta.url));
+      const { module } = JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8'));
+      await page.route(url, route => route.fulfill({
+        path: path.join(folder, module), contentType: 'application/javascript',
+        headers: { 'Access-Control-Allow-Origin': '*' },
+      }));
+    }
   }
   page.on('pageerror', e => issues.push(e.message));
   page.on('response', r => { if (r.status() >= 400) issues.push(r.status() + ' ' + r.url()); });
@@ -72,36 +76,40 @@ try {
       await Promise.all(images.map(img => img.decode()));
       return images.map(img => img.src.split('/').pop());
     });
-    assert.equal(after, before.replace(/-(original|first)\.webp$/, '.webp'));
+    assert.match(before, /-original\.webp$/);
+    assert.equal(after, before.replace(/-original\.webp$/, '.webp'));
     return before;
   };
-  assert.equal(await matched(), 'suite-201-original.webp');
+  assert.equal(await matched(), 'willow-bedroom-original.webp');
   await page.screenshot({path:path.join(out,'bellwether.png')});
-  assert.equal(await page.locator('#scenes button').count(),13);
+  assert.equal(await page.locator('#scenes button').count(),21);
+  assert.equal(await page.locator('.comparison').count(),1);
+  assert.equal(await page.locator('#first, #original, .mode, dialog').count(),0);
+  assert.deepEqual(await page.locator('main > :last-child > :last-child a').allTextContents(),
+    ['Furnish a building', 'Use it in code ↗']);
+  const comparisons = new Set();
   for (const room of await page.locator('#scenes button').all()) {
     await room.click();
-    assert.match(await matched(), /-original\.webp$/);
-    await page.click('#first');
-    assert.match(await matched(), /-first\.webp$/);
-    await page.click('#original');
+    const name = await matched();
+    assert.equal(name, new URL(page.url()).hash.slice(1) + '-original.webp');
+    assert.equal(await room.getAttribute('aria-pressed'), 'true');
+    comparisons.add(name);
   }
+  assert.equal(comparisons.size,21);
   await page.click('#next');
-  assert.equal(await matched(),'suite-201-original.webp');
+  assert.equal(await matched(),'willow-bedroom-original.webp');
   await page.locator('#split').press('End');
   assert.equal(await page.locator('#frame').evaluate(el => el.style.getPropertyValue('--split')), '100%');
+  await page.locator('#split').press('Home');
+  assert.equal(await page.locator('#frame').evaluate(el => el.style.getPropertyValue('--split')), '0%');
+  assert.equal(await matched(),'willow-bedroom-original.webp');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('#vanSplit').press('Home');
-  assert.equal(await page.locator('#van').evaluate(el => el.style.getPropertyValue('--split')), '0%');
-  assert.equal(await page.locator('#outside button').count(),8);
-  await visit('/bellwether.html#ward/first');
-  assert.equal(await matched(),'ward-first.webp');
+  await visit('/bellwether.html?legacy#ward/first');
+  assert.equal(await matched(),'ward-original.webp');
+  assert.equal(new URL(page.url()).hash, '#ward');
   await page.screenshot({path:path.join(out,'bellwether-mobile.png')});
-  await page.locator('#photos img').evaluateAll(imgs => Promise.all(imgs.map(img => {img.loading='eager';return img.decode();})));
-  await page.locator('#photos button').first().click();
-  await page.click('#forward');
-  assert.equal(await page.locator('#which').textContent(),'Suite 201');
-  await page.keyboard.press('Escape');
-  assert.ok(!(await page.isVisible('#zoom')));
+  await page.locator('#prev').press('ArrowLeft');
+  assert.equal(await matched(),'gallery-original.webp');
   await page.setViewportSize({ width: 1440, height: 960 });
   await visit('/');
   // A link scraper needs one complete still, without the movie or the CSS mask.
@@ -272,7 +280,7 @@ try {
         assert.match(await page.locator('#credit a').first().innerText(), /Daniel Greenheck/);
         assert.equal(await page.locator('#credit a').first().getAttribute('href'), source);
         const license = await page.locator('#credit a').last().getAttribute('href');
-        const notices = fs.readFileSync(new URL('../THIRD_PARTY_NOTICES.md', import.meta.url), 'utf8');
+        const notices = fs.readFileSync(new URL('../sdk/THIRD_PARTY_NOTICES.md', import.meta.url), 'utf8');
         assert(license.startsWith(source + '/blob/') && license.endsWith('/LICENSE'));
         assert(notices.includes('[MIT](' + license + ')'), 'Studio must link the license of the pinned package');
         assert(gltf.nodes.some(node => node.extras?.credit?.includes('Daniel Greenheck')));
