@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ThreeFold | Build in Three.js, ship native games</title>
-  <meta name="description" content="Turn Three.js scenes and TypeScript into native games for desktop, mobile, and consoles—no web runtime or dependencies." />
+  <meta name="description" content="Turn Three.js scenes and TypeScript into native games for desktop, mobile, and consoles with no web runtime or dependencies." />
   <link rel="canonical" href="https://threefold.build/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ThreeFold" />
   <meta property="og:url" content="https://threefold.build/" />
   <meta property="og:title" content="ThreeFold | Build in Three.js, ship native games" />
-  <meta property="og:description" content="Turn Three.js scenes and TypeScript into native games for desktop, mobile, and consoles—no web runtime or dependencies." />
+  <meta property="og:description" content="Turn Three.js scenes and TypeScript into native games for desktop, mobile, and consoles with no web runtime or dependencies." />
   <meta property="og:image" content="https://threefold.build/images/threefold-games.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="Five games built with ThreeFold shown on a TV, laptop, tablet, phone, and Nintendo Switch." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ThreeFold | Build in Three.js, ship native games" />
-  <meta name="twitter:description" content="Turn Three.js scenes and TypeScript into native games for desktop, mobile, and consoles—no web runtime or dependencies." />
+  <meta name="twitter:description" content="Turn Three.js scenes and TypeScript into native games for desktop, mobile, and consoles with no web runtime or dependencies." />
   <meta name="twitter:image" content="https://threefold.build/images/threefold-games.png" />
   <meta name="twitter:image:alt" content="Five games built with ThreeFold shown on a TV, laptop, tablet, phone, and Nintendo Switch." />
   <link rel="icon" type="image/png" href="favicon.png" />
@@ -57,7 +57,7 @@
           <div>
             <h1>Build in Three.js. <span class="holo-text">Ship native everywhere.</span></h1>
             <p class="lead">
-              Turn Three.js scenes and TypeScript into native games for desktop, mobile, and consoles—<strong>no web runtime or dependencies.</strong> Start from a playable game and let your agent playtest every change.
+              Turn Three.js scenes and TypeScript into native games for desktop, mobile, and consoles with <strong>no web runtime or dependencies.</strong> Start from a playable game and let your agent playtest every change.
             </p>
             <div class="hero-ctas">
               <a class="btn primary" href="#agents">Start a Project</a>
@@ -154,7 +154,7 @@
         <div class="sec-head">
           <div class="sec-kicker">Mac preview</div>
           <h2 id="editor-title">ThreeFold Editor</h2>
-          <p>Edit scenes, set breakpoints, and run Defold games on Mac or mobile—with built-in agent assistance and diff review.</p>
+          <p>Edit scenes, set breakpoints, and run Defold games on Mac or mobile, with built-in agent assistance and diff review.</p>
           <p>Open any Defold project or switch between ThreeFold source and its export. No separate Defold editor needed.</p>
           <a class="btn primary" href="https://threefold.build/downloads/ThreeFold-Editor-mac.zip" download aria-describedby="editor-requirements"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Mac</a>
           <div id="editor-requirements">Apple silicon · macOS 13 or later · ZIP</div>
@@ -276,7 +276,7 @@
           <div class="sec-kicker">Powered By Defold</div>
           <h2>Ship everywhere Defold runs</h2>
           <p>
-            Share a web build or package native binaries—no browser, WebView, or JavaScript engine at runtime.
+            Share a web build or package native binaries with no browser, WebView, or JavaScript engine at runtime.
           </p>
         </div>
 
@@ -420,62 +420,54 @@
           <div class="cap-card lit">
             <div class="cap-cat holo-text">World &amp; Geometry</div>
             <ul class="cap-list">
-              <li><strong>Builder &amp; Primitives:</strong> nestable local frames, bevelled boxes, walls, rods, wires, extrusions, plus native Points, Lines &amp; Sprites.</li>
-              <li><strong>GPU Instancing:</strong> <code>THREE.InstancedMesh</code> shares one indexed Defold Model across copies with per-copy transforms, tints, culling, and optional <code>dynamic</code> runtime edits.</li>
-              <li><strong>glTF / GLB:</strong> GLTFLoader import + <code>threefold normalize</code> validator.</li>
-              <li><strong>UV Projections:</strong> opt-in <code>box</code> (wood grain) and <code>world</code> (brick/tile) UVs.</li>
-              <li><strong>Functional Contracts:</strong> swappable graybox/final visuals for doors, drawers, cabinets, items.</li>
+              <li><strong>GPU Instancing &amp; Pools:</strong> share indexed Defold Models across repeated scenery with optional dynamic edits and reusable pools.</li>
+              <li><strong>glTF / GLB &amp; Builder:</strong> <code>GLTFLoader</code> import with <code>threefold normalize</code>, bevelled primitives, and box/world UVs.</li>
+              <li><strong>Runtime Spawning:</strong> spawn, clone, reparent, and destroy gameplay objects from rigid templates.</li>
             </ul>
           </div>
 
           <div class="cap-card lit">
             <div class="cap-cat holo-text">Rendering &amp; Lighting</div>
             <ul class="cap-list">
-              <li><strong>Forward PBR:</strong> GGX shading, ACES tone mapping, normal/bump/ORM/displacement maps.</li>
-              <li><strong>Clustered Light Grid:</strong> point &amp; spot lights in a 3D world grid (up to 128 per cell).</li>
-              <li><strong>Shadows, Foliage &amp; Weather:</strong> 2048² PCF sun shadows by default, optional flashlight shadows, <code>DoubleSide</code> materials, foliage wind, <code>thinTransmission</code>, and <code>rainExposure</code>.</li>
-              <li><strong>Light Probes &amp; IBL:</strong> CPU-raytraced L2 SH <code>LightProbeGrid</code> with trilinear interpolation + prefiltered GGX envMaps.</li>
-              <li><strong>Custom Shaders &amp; Passes:</strong> <code>ShaderMaterial</code> GLSL translated as written, plus declared render passes for shadow maps, HDR targets and post-processing.</li>
+              <li><strong>Forward PBR &amp; Shadows:</strong> GGX shading, ACES tone mapping, 2048² PCF sun shadows, and clustered point/spot lights (128 per cell).</li>
+              <li><strong>Light Probes &amp; IBL:</strong> CPU-raytraced L2 SH probe grids with trilinear interpolation and prefiltered GGX envMaps.</li>
+              <li><strong>Custom Shaders &amp; Post-FX:</strong> <code>ShaderMaterial</code> GLSL and declared render passes, plus opt-in SSAO, DoF, bloom, and grading.</li>
             </ul>
           </div>
 
           <div class="cap-card lit">
             <div class="cap-cat holo-text">Motion, Audio &amp; Viewmodels</div>
             <ul class="cap-list">
-              <li><strong>Animation &amp; Rigs:</strong> 30 Hz AnimationClip sampling + <code>rig.bake()</code> with runtime events.</li>
-              <li><strong>GPU Skinning &amp; Morphs:</strong> up to 64 bones and 64 morph targets on GPU.</li>
-              <li><strong>First-Person Viewmodels:</strong> depth-cleared camera-space groups with live lights.</li>
-              <li><strong>Positional Sound:</strong> 16-bit PCM WAV and Ogg Vorbis emitters with distance rolloff and stereo pan.</li>
+              <li><strong>GPU Skinning &amp; Morphs:</strong> up to 64 bones and 64 morph targets on GPU, plus 30 Hz clip sampling and events.</li>
+              <li><strong>First-Person Viewmodels:</strong> depth-cleared camera-space groups lit by the scene.</li>
+              <li><strong>Positional Sound:</strong> WAV and Ogg Vorbis emitters with distance rolloff and stereo pan.</li>
             </ul>
           </div>
 
           <div class="cap-card lit">
             <div class="cap-cat holo-text">TypeScript Gameplay</div>
             <ul class="cap-list">
-              <li><strong>TypeScript → Lua 5.1:</strong> type-checked against <code>@ts-defold/types</code> at build time.</li>
-              <li><strong>defineScript &amp; Components:</strong> typed props, persistence, messaging, instance controls, <code>setUniform</code>, lights, animation, sound, plus <code>buildComponents</code> for project-owned Defold collections.</li>
-              <li><strong>Optional helpers</strong> for touch input, analog sticks, first-person controls, picking, sprite animation, route sampling, collision checks and editable terrain.</li>
-              <li><strong>Post-FX &amp; GUI:</strong> optional Defold render passes for SSAO, selective depth of field, bloom, and grading. Author the GUI in Defold.</li>
+              <li><strong>TypeScript to Lua 5.1:</strong> type-checked against <code>@ts-defold/types</code> and <code>threefold/runtime</code> at build time.</li>
+              <li><strong>defineScript &amp; Components:</strong> typed props, saves, messaging, and <code>buildComponents</code> for custom Defold collections.</li>
+              <li><strong>Input &amp; Gameplay Helpers:</strong> touch, analog sticks, mouse look, picking, sprite atlases, collision, and editable terrain.</li>
             </ul>
           </div>
 
           <div class="cap-card lit">
             <div class="cap-cat holo-text">Playtest &amp; Visual Proof</div>
             <ul class="cap-list">
-              <li><strong>Headless &amp; Native Runs:</strong> HTML5 captures in headless Chromium plus native macOS desktop bundles (<code>--target native</code>).</li>
-              <li><strong>Visual Diffs:</strong> Three.js vs Defold HTML slider report with threshold gates.</li>
-              <li><strong>Scripted Tours:</strong> walk, look, use, real input, reload, and state/event assertions.</li>
-              <li><strong>Frame-Locked Replays:</strong> fixed-step input recording (60 Hz by default) and trace comparison.</li>
+              <li><strong>Headless &amp; Native Runs:</strong> HTML5 in headless Chromium plus native macOS desktop bundles (<code>--target native</code>).</li>
+              <li><strong>Scripted Tours:</strong> drive real input, walk, look, use, reload, and assert game state and audio.</li>
+              <li><strong>Visual Diffs &amp; Replays:</strong> Three.js vs Defold pixel diffs and 60 Hz frame-locked input replays.</li>
             </ul>
           </div>
 
           <div class="cap-card lit">
             <div class="cap-cat holo-text">Release &amp; Integrity</div>
             <ul class="cap-list">
-              <li><strong>verify-build:</strong> clean-copy SHA-256 check, workspace path scan, offline HTML5 launch.</li>
-              <li><strong>verify-geometry:</strong> checks triangle equivalence, shared Model geometry, instance transforms and tints, and exported buffers.</li>
-              <li><strong>Evidence:</strong> <code>evidence.json</code> summarizes checks, stale tour results, and gaps.</li>
-              <li><strong>Checkpoints:</strong> resumable verified builds with auto-generated <code>NEXT.md</code>.</li>
+              <li><strong>Clean-Room Builds:</strong> <code>verify-build</code> checks SHA-256 manifests, workspace path leaks, and offline HTML5 launch.</li>
+              <li><strong>Geometry Verification:</strong> <code>verify-geometry</code> checks triangle equivalence, shared Models, and instance transforms.</li>
+              <li><strong>Evidence &amp; Checkpoints:</strong> structured <code>evidence.json</code> reports and resumable verified snapshots.</li>
             </ul>
           </div>
         </div>
