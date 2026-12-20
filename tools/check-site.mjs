@@ -472,10 +472,22 @@ try {
     assert.equal(await download.getAttribute('href'), 'https://threefold.build/downloads/ThreeFold-Editor-mac.zip');
     assert.ok(await download.isVisible());
     await page.locator('#editor .editor-preview img').evaluate(img => img.decode());
-    await page.locator('#editor summary').click();
-    assert.ok(await page.locator('#editor details[open] a').first().isVisible());
+    await page.locator('#editor .sec-head summary').click();
+    assert.ok(await page.locator('#editor .sec-head details[open] a').first().isVisible());
+    assert.match(await page.locator('#editor .sec-head details').innerText(), /Help → Game Tools…/);
+    assert.doesNotMatch(await page.locator('#editor').innerText(), /Install Defold for builds/i);
+    assert.equal(await page.locator('#editor .sec-head summary').innerText(), 'Installation');
+    assert.equal(await page.locator('#editor .sec-head details p').count(), 1);
+    assert.equal(await page.locator('#editor a[href$="#editor-setup"]').count(), 0);
     assert.ok(await page.evaluate(() => document.querySelector('.nav-inner').scrollWidth <= innerWidth + 1));
-    await page.locator('#editor summary').click();
+    await page.locator('#editor .sec-head summary').click();
+    const stats = page.locator('#editor .bench');
+    assert.deepEqual(await stats.locator('.bench-delta').allTextContents(), ['−97%', '−78%', '−77%']);
+    assert.match(await stats.innerText(), /398\.9 MiB/);
+    assert.match(await stats.innerText(), /Cozy Railways · 5,207 files/);
+    assert.doesNotMatch(await stats.innerText(), /Last Stop|Build times|methodology/i);
+    assert.equal(await stats.locator('button,input,details').count(), 0);
+    assert.ok(await stats.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     if (width === 1440 || width === 390) {
       await page.locator('#editor').screenshot({path:path.join(out, 'editor-' + width + '.png')});
     }

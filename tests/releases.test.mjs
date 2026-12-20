@@ -94,3 +94,36 @@ test('unrelated assets, missing keys, private objects and malformed releases', a
     assert.equal((await client({ ...manifest, ...bad })(feed)).status, 503);
   }
 });
+
+// Keep the CLI on its own download paths, separate from the Sparkle feed.
+test('the CLI has a stable npm URL, a pinned artifact and a public checksum', async () => {
+  const get = client();
+  const info = await (await get('/downloads/threefold.json')).json();
+  assert.match(info.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(info.file, 'threefold-' + info.version + '.tgz');
+  assert.equal(info.url, base + '/downloads/' + info.file);
+  assert.match(info.sha256, /^[a-f0-9]{64}$/);
+  assert.ok(Number.isSafeInteger(info.bytes) && info.bytes > 0);
+  const response = await get('/downloads/threefold.tgz');
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('Location'), info.url);
+  assert.match(response.headers.get('Cache-Control'), /no-store/);
+  assert.equal((await get('/downloads/threefold.tgz', {method:'POST'})).status, 405);
+  assert.equal((await get('/downloads/threefold-0.1.0.tgz/other')).status, 404);
+  assert.equal((await get('/downloads/threefold-secret.tgz')).status, 404);
+  const payload = new Uint8Array([31,139,8]);
+  const bucket = {
+    head: async key => {assert.equal(key, 'cli/packages/' + info.file);return {size:3,etag:'one',httpEtag:'"one"'};},
+    get: async (key, opts) => {
+      assert.equal(key, 'cli/packages/' + info.file);
+      assert.equal(opts.onlyIf.etagMatches, 'one');
+      return {body:payload};
+    },
+  };
+  const download = await worker.fetch(new Request(info.url), {EDITOR_RELEASES:bucket});
+  assert.equal(download.status, 200);
+  assert.equal(download.headers.get('Content-Type'), 'application/gzip');
+  assert.equal(download.headers.has('Content-Encoding'), false);
+  assert.match(download.headers.get('Cache-Control'), /immutable/);
+  assert.deepEqual(new Uint8Array(await download.arrayBuffer()), payload);
+});

@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-20",
+  "machine": "Apple M4 Pro, 48 GB",
+  "os": "macOS 27.2.1",
+  "defold": "1.14.2",
+  "threefold": "release build",
+  "project": "Cozy Railways",
+  "files": 5207,
+  "bytes": 671923842,
+  "samples": [
+    {
+      "editor": "defold",
+      "run": 0,
+      "startup_s": 7.027,
+      "rss_mib": 1834.8,
+      "ref_ms": 5
+    },
+    {
+      "editor": "threefold-editor",
+      "run": 0,
+      "startup_s": 0.215,
+      "rss_mib": 402.6,
+      "ref_ms": 1.1
+    },
+    {
+      "editor": "threefold-editor",
+      "run": 1,
+      "startup_s": 0.165,
+      "rss_mib": 398.9,
+      "ref_ms": 1.1
+    },
+    {
+      "editor": "defold",
+      "run": 1,
+      "startup_s": 6.95,
+      "rss_mib": 1807.5,
+      "ref_ms": 4.4
+    },
+    {
+      "editor": "defold",
+      "run": 2,
+      "startup_s": 6.767,
+      "rss_mib": 1842.1,
+      "ref_ms": 4.8
+    },
+    {
+      "editor": "threefold-editor",
+      "run": 2,
+      "startup_s": 0.216,
+      "rss_mib": 394.5,
+      "ref_ms": 1.2
+    }
+  ]
+}

@@ -35,4 +35,10 @@ The browser checks exercise desktop and mobile layouts, the comparison slider, g
 
 The `release` branch tracks the deployed source. With Wrangler 4 installed and authenticated for the existing `threefold-site` Worker, run `npm run deploy`. Wrangler rebuilds the static site and publishes it to `threefold.build` and `www.threefold.build`. Only `.cache/site-dist/` is served.
 
+## Editor downloads and updates
+
+The [Mac download](https://threefold.build/downloads/ThreeFold-Editor-mac.zip), [release metadata](https://threefold.build/updates/editor/latest.json) and [Sparkle feed](https://threefold.build/updates/editor/appcast.xml) share one release record. The Worker in `worker/releases.mjs` reads `editor/stable.json` from the private `threefold-editor-releases` R2 bucket through the `EDITOR_RELEASES` binding in `wrangler.jsonc`. Versioned packages stay available for clients with an older feed.
+
+Publish editor versions with the editor repository’s `scripts/release/publish.py` after signing, notarization and verification. The publisher writes the versioned package and release record first, then promotes the verified record. A site rebuild is only needed for changes to the pages or the Worker. Run `npm test` to exercise the release routes without accessing production.
+
 See the [license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).

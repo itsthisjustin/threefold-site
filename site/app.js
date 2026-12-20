@@ -1,8 +1,7 @@
 // ThreeFold: CLI switcher, code+proof workbench, gallery and the unfolding pipeline.
 
 const TERM_COMMANDS = {
-  setup: 'git clone https://github.com/itsthisjustin/threefold.git && cd threefold && npm install && npx playwright-core install chromium && tools/fetch-bob.sh && bin/threefold doctor && npm link',
-  quickstart: 'threefold init ~/my-game && cd ~/my-game && npm install',
+  quickstart: 'threefold init my-game && cd my-game && npm install',
   studio: 'npm run studio',
   tour: 'npm run tour && npm run play',
 };
@@ -211,29 +210,48 @@ function setupHero(video) {
 document.addEventListener('DOMContentLoaded', () => {
   const hero = document.getElementById('hero-video');
   if (hero) setupHero(hero);
+  // Keep both copies of the prompt identical to the public text file.
+  // When clipboard access is unavailable, reveal and select the actual text.
+  const copied = new WeakMap();
+  async function copyText(button, target) {
+    if (!target) return;
+    clearTimeout(copied.get(button));
+    const original = button.dataset.label ||= button.textContent;
+    try {
+      await navigator.clipboard.writeText(target.textContent.trim());
+      button.textContent = 'Copied!';
+    } catch {
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center'});
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'Text selected';
+    }
+    copied.set(button, setTimeout(() => {button.textContent = original;}, 1900));
+  }
+  const prompt = document.getElementById('install-prompt');
+  for (const button of document.querySelectorAll('[data-copy-prompt]')) {
+    button.addEventListener('click', () => copyText(button, prompt));
+  }
+
   // Tabbed CLI Command Bar
   const termCmd = document.getElementById('term-cmd');
   const termTabs = document.querySelectorAll('.term-tab');
   const termCopy = document.getElementById('term-copy');
-  let activeTerm = 'setup';
+  TERM_COMMANDS.setup = termCmd?.textContent.trim();
 
   termTabs.forEach((btn) => {
     btn.addEventListener('click', () => {
-      activeTerm = btn.dataset.term;
+      const activeTerm = btn.dataset.term;
       termTabs.forEach((t) => t.classList.toggle('active', t === btn));
       if (termCmd) termCmd.textContent = TERM_COMMANDS[activeTerm] || '';
     });
   });
 
-  termCopy?.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(TERM_COMMANDS[activeTerm] || '');
-      termCopy.textContent = 'Copied';
-      setTimeout(() => { termCopy.textContent = 'Copy'; }, 1400);
-    } catch {
-      termCopy.textContent = 'Select';
-    }
-  });
+  termCopy?.addEventListener('click', () => copyText(termCopy, termCmd));
 
   // Room quickstart and recorded CLI output
   const codeBody = document.getElementById('split-code-body');
@@ -312,15 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', async () => {
       const wrap = btn.closest('.code-wrap') || btn.closest('.inline-cmd');
       const target = wrap?.querySelector('pre') || wrap?.querySelector('code');
-      const text = target?.innerText || '';
-      try {
-        await navigator.clipboard.writeText(text);
-        const orig = btn.textContent;
-        btn.textContent = 'Copied';
-        setTimeout(() => { btn.textContent = orig; }, 1400);
-      } catch {
-        btn.textContent = 'Select';
-      }
+      await copyText(btn, target);
     });
   });
 });

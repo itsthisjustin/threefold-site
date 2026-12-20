@@ -69,23 +69,34 @@
       </p>
 
       <h2 id="getting-started">Getting Started</h2>
-      <p>Requirements: <strong>Node.js 23.6+</strong> and <strong>Java 25+</strong> (or Defold installed in <code>/Applications/Defold.app</code>, whose bundled JDK is detected automatically). These commands were tested on Apple Silicon. Start in the root of your ThreeFold SDK checkout. The final command puts the CLI on your PATH.</p>
-      <div class="code-wrap">
-        <div class="code-bar"><span>bash: clone &amp; install toolchain once</span><button class="copy-btn">Copy</button></div>
-        <pre><code>git clone https://github.com/itsthisjustin/threefold.git
-cd threefold
-npm install
-npx playwright-core install chromium
-tools/fetch-bob.sh
-bin/threefold doctor
-bin/threefold test
-npm link</code></pre>
+      <h3 id="install-with-agent">Install with your coding agent</h3>
+      <p>Paste this prompt into Codex, Claude Code, Cursor or another coding agent with terminal access. Prefer to do it yourself? <a href="#sdk-setup">Use the terminal commands</a>.</p>
+      <div class="agent-prereq lit">
+        <p id="install-prompt" tabindex="-1"><!-- install-prompt --></p>
+        <div class="prompt-actions">
+          <button type="button" class="btn primary" data-copy-prompt aria-live="polite">Copy agent prompt</button>
+          <a href="install.txt">Plain text</a>
+        </div>
       </div>
-      <p>Keep the SDK checkout in place. A new game links to it. The following commands create the default Bellwether project, build it for the host, test its gameplay and serve a playable web build.</p>
+      <h3 id="editor-setup">ThreeFold Editor on Mac</h3>
+      <p><a href="index.html#editor">Download the editor</a> for Apple silicon on macOS 13 or later. Unzip it and drag ThreeFold Editor into Applications. Open <code>game.project</code> to work on an existing Defold game. You can build and debug it without installing the Defold editor, Node.js or the ThreeFold SDK.</p>
+      <p>On first launch, choose <strong>Download</strong> if prompted. This installs the engine, builder, Java runtime and Lua tools in your user account. The 269 MB download comes from the <a href="https://github.com/defold/defold/releases/tag/1.14.2">Defold Foundation</a>. To set up offline, choose <strong>Help → Game Tools… → From Disk…</strong> and select the official <code>Defold-arm64-macos.dmg</code> for 1.14.2. ThreeFold can also use an existing local installation.</p>
+      <p>For a ThreeFold game, install the project’s SDK dependencies and open <code>threefold.config.ts</code> to edit the source. Choose <strong>Defold Export…</strong> to inspect the generated project. A new export can replace generated files, so keep lasting changes in the source. Agents are optional in both modes.</p>
+      <p>The ThreeFold Editor menu lets you check for updates, disable automatic checks or turn off automatic installation. By default, the editor checks daily and installs downloaded updates when you quit.</p>
+      <h3 id="sdk-setup">Install from the terminal</h3>
+      <p>Use <a href="https://nodejs.org/en/download">Node.js 23.6+</a> with npm and <strong>Java 25+</strong>. On Apple silicon, <strong>Help → Game Tools…</strong> in ThreeFold Editor supplies Java and the builder. The CLI also supports a JDK on your PATH or <code>JAVA=/path/to/java</code>.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>bash: create your own game project</span><button class="copy-btn">Copy</button></div>
-        <pre><code>threefold init ~/my-game
-cd ~/my-game &amp;&amp; npm install
+        <div class="code-bar"><span>Install the CLI and verify setup</span><button class="copy-btn">Copy</button></div>
+        <pre><code><!-- install-command --></code></pre>
+      </div>
+      <p>Setup reuses Game Tools when available. Otherwise it downloads Defold’s pinned builder and verifies its SHA-256. It installs Chromium for headless tests. For compilation only, use <code>threefold setup --no-browser</code>. The browser check in <code>doctor</code> can then report a missing browser.</p>
+      <p>If npm cannot write to its global directory on macOS or Linux, use <code>npm install -g --prefix "$HOME/.local" https://threefold.build/downloads/threefold.tgz</code> and put <code>$HOME/.local/bin</code> on your PATH. <a href="https://threefold.build/downloads/threefold.json">CLI version and checksum</a></p>
+      <h3 id="first-game">Create your first game</h3>
+      <p>Create a Bellwether starter in a new folder, build it for the host, test gameplay and serve a playable web build. The generated project pins the SDK version in <code>package.json</code>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>Create and play Bellwether</span><button class="copy-btn">Copy</button></div>
+        <pre><code>threefold init my-game
+cd my-game &amp;&amp; npm install
 npm run doctor
 npm run build
 npm run render
@@ -168,7 +179,7 @@ npm run play</code></pre>
       <p>Press G or click to regrow the plant. Use <code>npm run studio</code> in that directory for the family, season and seed controls.</p>
 
       <h2 id="agent-integration">Agent Integration</h2>
-      <p>After setup, agents can use the linked CLI from your game folder.</p>
+      <p>Start with the <a href="#install-with-agent">installation prompt</a>. Agents can then use the project’s CLI from your game folder.</p>
       <ul>
         <li><strong>Project scaffolding (<code>threefold init</code>):</strong> writes <code>AGENTS.md</code>, <code>CLAUDE.md</code>, and <code>.agents/skills/threefold/SKILL.md</code> directly into your game project alongside a working scene, script, and tour.</li>
         <li><strong>Global Agent Skill (<code>threefold skill install</code>):</strong> installs <code>skills/threefold/SKILL.md</code> into <code>~/.agents/skills/threefold/</code> (or <code>~/.claude/skills/threefold/</code> with <code>--claude</code>) for agents that support those skill directories.</li>
@@ -191,7 +202,8 @@ npm run play</code></pre>
       <ul>
         <li><strong>Builder helpers (<code>threefold/authoring</code>):</strong> <code>at</code>, <code>group</code>, <code>zone</code>, <code>moving</code>, <code>box</code> (with <code>bevel</code> &amp; <code>bevelSegments</code>), <code>panel</code>, <code>rod</code>, <code>wire</code>, <code>loop</code>, <code>oval</code>, <code>extrude</code>, <code>wall</code>, <code>floor</code>, <code>solid</code>, <code>light</code>, <code>add</code>.</li>
         <li><strong>Textures &amp; UVs:</strong> <code>texture()</code> for PNG and JPEG files, <code>canvas(w, h)</code>, <code>DataTexture</code>; set <code>userData.threefold.uv</code> to <code>'box'</code> (wood grain in meters) or <code>'world'</code> (continuous brick/tile courses).</li>
-        <li><strong>Lighting, foliage &amp; weather:</strong> sun with 2048² PCF shadows by default, hemisphere fill, clustered point &amp; spot lights (up to 128 per grid cell), opaque <code>THREE.DoubleSide</code> rendering without geometry duplication, foliage wind displacement, <code>thinTransmission</code>, <code>rainExposure</code>, and <code>probeGrid()</code> + <code>bakeProbes()</code> for CPU-raytraced L2 SH bounce lighting.</li>
+        <li><strong>GPU instancing:</strong> <code>THREE.InstancedMesh</code> shares one indexed Defold Model across compatible opaque copies by default (<code>userData.threefold.instances</code>: <code>'auto'</code>, <code>'expanded'</code>, or <code>'dynamic'</code>) with per-copy transforms, sRGB tints, and culling. See <a href="docs/instancing.html">GPU instancing</a>.</li>
+        <li><strong>Lighting, foliage &amp; weather:</strong> sun with 2048² PCF shadows by default, hemisphere fill, clustered point &amp; spot lights (up to 128 per grid cell), opaque <code>THREE.DoubleSide</code> rendering without geometry duplication, foliage wind displacement, <code>thinTransmission</code>, <code>rainExposure</code>, and <code>probeGrid()</code> + <code>bakeProbes()</code> for CPU-raytraced L2 SH bounce lighting with trilinear grid interpolation.</li>
         <li><strong>Models &amp; animation:</strong> <code>loadGLTF()</code> (PNG/JPEG), <code>threefold normalize</code>, <code>AnimationClip</code>s, <code>rig()</code> + <code>rig.bake()</code> with events, GPU skinning (64 bones, four weights per vertex), GPU morph targets (64 targets), first-person <code>viewmodel</code>s, and positional <code>sound()</code>.</li>
         <li><strong>Custom shaders &amp; render passes:</strong> <code>ShaderMaterial</code> and <code>RawShaderMaterial</code> GLSL (ES 1.00/3.00) are translated as written, including instancing, skinning chunks, <code>sampler2DArray</code>, <code>sampler2DShadow</code>, multiple outputs, and <code>customDepthMaterial</code>. Declare offscreen shadow, mirror, and post-processing passes with <code>export const passes</code>; update uniforms at runtime with <code>setUniform()</code>.</li>
         <li><strong>Functional contracts:</strong> <code>functional.door</code>, <code>drawer</code>, <code>cabinet</code>, and <code>item</code> own collision and behaviour while visuals remain swappable (<code>--visual graybox</code> vs <code>final</code>).</li>
@@ -207,6 +219,7 @@ npm run play</code></pre>
             <tr><td>Scene callbacks</td><td><code>init</code>, <code>onLoad</code>, <code>update</code>, <code>onAnimation</code>, <code>onUse</code>, <code>onMessage</code>, <code>onInput</code>, <code>onInputFocus</code>, <code>onWindow</code>, <code>onDefoldMessage</code></td></tr>
             <tr><td>Script and state</td><td><code>defineScript</code>, <code>clock</code>, <code>emit</code>, <code>save</code></td></tr>
             <tr><td>Objects and messages</td><td><code>object</code>, <code>objects</code>, <code>send</code>, <code>setEnabled</code>, <code>meshes</code></td></tr>
+            <tr><td>Model instances</td><td><code>getInstanceCount</code>, <code>getInstance</code>, <code>setInstanceTransform</code>, <code>setInstanceColor</code>, <code>setInstanceVisible</code></td></tr>
             <tr><td>Input capture</td><td><code>captureInput</code>, <code>inputFocus</code></td></tr>
             <tr><td>Player and picking</td><td><code>player</code>, <code>publishPlayer</code>, <code>playerClearance</code>, <code>pick</code>, <code>rayHits</code>, <code>aimPoint</code>, <code>useObject</code></td></tr>
             <tr><td>Camera and lighting</td><td><code>setCamera</code>, <code>setSpotlight</code>, <code>getLight</code>, <code>setLight</code>, <code>flashlight</code>, <code>setFlashlight</code></td></tr>
@@ -219,7 +232,8 @@ npm run play</code></pre>
         <li><strong><a href="docs/scripting.html#conditions-and-defaults">Conditions and defaults</a></strong> &mdash; keep a muted volume of zero with <code>volume ?? 1</code>. Use <code>volume || 1</code> to replace zero. ThreeFold preserves that distinction in scene scripts and project components.</li>
         <li><strong><a href="docs/scripting.html#animation-events">Animation events</a></strong> &mdash; use <code>onAnimation</code> to react when a clip crosses a marker or finishes. In <a href="docs/starters.html#orchard-line">Orchard Line</a>, the apples have to land in the bin before the delivery counts.</li>
         <li><strong><a href="docs/scripting.html#saving-progress">Saving progress</a></strong> &mdash; mark objects <code>persistent: true</code>, list fields in <code>persist</code> and call <code>save()</code> at checkpoints. Rebuild visuals in <code>onLoad</code>. Orchard Line uses a <code>saveKey</code> per seed to keep its maps separate.</li>
-        <li><strong>Existing Defold collections:</strong> use <code>buildComponents</code> from <code>threefold/components</code> to compile TypeScript game and GUI scripts directly into a project-owned Defold collection, with access to <code>setCamera</code> and <code>setSpotlight</code> without the first-person player library (see <a href="docs/components.html">Defold components</a>).</li>
+        <li><strong><a href="docs/instancing.html#edit-individual-copies">Model instances</a></strong> &mdash; inspect shared sets with <code>getInstanceCount</code> and <code>getInstance</code>; mark a set <code>instances: 'dynamic'</code> to update individual transforms, sRGB tints and visibility at runtime.</li>
+        <li><strong>Existing Defold collections:</strong> use <code>buildComponents</code> from <code>threefold/components</code> to compile TypeScript game and GUI scripts directly into a project-owned Defold collection, with access to <code>setCamera</code> and <code>setSpotlight</code> without the first-person player library (see <a href="docs/components.html">Defold components</a>). Use <code>bakeColorBuffer</code>, <code>colorBufferGLB</code> and <code>withInstancePasses</code> for <a href="docs/instancing.html#custom-defold-collections">instanced Models in custom collections</a>. Set <code>limits: { textureSize }</code> to cap world texture dimensions per target, or pass <code>--project-only --variant debug --entry game</code> to export <code>.build/project</code> with <code>.threefold-debug.json</code> line maps.</li>
         <li><strong>Input and sound</strong> &mdash; a scene can export key, mouse, touch and gamepad <a href="docs/scripting.html#scene-input-bindings">bindings</a>. Change gain with <code>setSoundVolume</code> or start a sound with <code>playSound(id, { volume, speed })</code>. Use <a href="docs/scripting.html#window-events"><code>onWindow</code></a> to react to focus and resize events. Use <code>pauseSound(id)</code> and <code>pauseSound(id, false)</code> to pause and resume a voice. <a href="docs/verification.html#checking-sound-and-silence">Check sound output in a tour.</a></li>
         <li><strong>Responsive layouts</strong> &mdash; use <a href="docs/components.html#responsive-layouts"><code>display</code></a> to set HTML5 scaling and pixel density. Reposition objects with <code>screenPoint()</code> when the camera changes.</li>
         <li><strong>Control prompts</strong> &mdash; <a href="docs/scripting.html#switching-control-prompts"><code>inputMethod()</code></a> tracks keyboard and mouse, touch or controller input. Switch between <a href="docs/generators.html#paint-control-prompts">painted prompts</a> on one mesh, as in Orchard Line.</li>
@@ -227,11 +241,11 @@ npm run play</code></pre>
         <li><strong>Touch controls</strong> &mdash; <a href="docs/scripting.html#mouse-and-touch-together"><code>pointerInput()</code></a> combines mouse and touch events. Use <a href="docs/verification.html#multi-touch-gestures"><code>input.fingers</code></a> to test multiple fingers together.</li>
         <li><strong>Input focus</strong> &mdash; use <a href="docs/scripting.html#exclusive-input"><code>captureInput(self)</code></a> to give an inspection panel exclusive control. Call <code>captureInput()</code> on exit. Clear held controls when <code>onInputFocus</code> reports a loss.</li>
         <li><strong>Animation and terrain</strong> &mdash; switch character poses using <a href="docs/scripting.html#sprite-atlases"><code>setFrame</code></a>. Build <a href="docs/components.html#editing-mesh-and-texture-resources-at-runtime">editable ground</a> with <code>heightfieldVertices</code> and <code>litVertices</code>.</li>
-        <li><strong>Standard library:</strong> scripts (<code>player</code>, <code>hinge</code>, <code>slider</code>, <code>collectible</code>, <code>switch</code>, <code>button</code>, <code>inspectable</code>), reusable modules (<code>inventory</code>, <code>lock</code>, <code>moving</code>, <code>clearance</code>, <code>grid</code>, <code>picking</code>, <code>grid-ray</code>, <code>arc-length</code>, <code>stick</code>, <code>atlas</code>, <code>heightfield</code>, <code>dynamic</code>, <code>flashlight</code>), and opt-in perspective post-processing in <code>stdlib/postfx/</code> (<code>ao</code>, <code>bloom</code>, <code>grade</code>, <code>blur</code>, <code>sky</code>, <code>bodycam</code>; only selected passes and samplers are installed).</li>
+        <li><strong>Standard library:</strong> scripts (<code>player</code>, <code>hinge</code>, <code>slider</code>, <code>collectible</code>, <code>switch</code>, <code>button</code>, <code>inspectable</code>), reusable modules (<code>inventory</code>, <code>lock</code>, <code>moving</code>, <code>clearance</code>, <code>grid</code>, <code>picking</code>, <code>grid-ray</code>, <code>arc-length</code>, <code>input</code>, <code>pointer</code>, <code>stick</code>, <code>atlas</code>, <code>heightfield</code>, <code>dynamic</code>, <code>flashlight</code>), and opt-in perspective post-processing in <code>stdlib/postfx/</code> (<code>ao</code>, <code>bloom</code>, <code>grade</code>, <code>blur</code>, <code>sky</code>, <code>bodycam</code>; only selected passes and samplers are installed).</li>
       </ul>
 
       <h2 id="verification">Tours &amp; Verification</h2>
-      <p>Tours run in fresh Defold game instances (<code>--target defold</code> for headless HTML5, <code>--target native</code> for macOS desktop). Native tours that require input are unverified by default. Use <a href="docs/verification.html#native-action-tests"><code>--target native --native-input actions</code></a> to send the bound actions to the script host. Check OS and device input separately. Native screenshots on macOS require Screen Recording permission. Use <code>walk</code>, <code>look</code>, <code>use</code>, <code>input</code>, <code>settle</code>, <code>wait</code>, <code>reload</code>, <code>reset</code>, and <code>assert</code> (inventory, objects, lights, player, ordered events, counts, animations, morphs, sounds, audio RMS).</p>
+      <p>Tours run in fresh Defold game instances (<code>--target defold</code> for headless HTML5, <code>--target native</code> for macOS desktop). Native tours that require input are unverified by default. Use <a href="docs/verification.html#native-action-tests"><code>--target native --native-input actions</code></a> to send the bound actions to the script host. Check OS and device input separately. Native screenshots on macOS require Screen Recording permission. Use <code>walk</code>, <code>look</code>, <code>use</code>, <code>input</code>, <code>settle</code>, <code>wait</code>, <code>reload</code>, <code>reset</code>, and <code>assert</code> (inventory, objects, lights, player, ordered events, counts, animations, morphs, instances, sounds, audio RMS).</p>
       <p>A tour can be a function of the same parameters used to build the scene. Use <code>until</code> for a matching Defold state, <code>input.until</code> to release a key or stick when the player reaches a position, <code>input.click</code> for a pointer action or <code>input.touch</code> for a tap or swipe. See <a href="docs/verification.html#testing-generated-layouts">testing generated layouts</a>.</p>
       <p>Test After Hours in portrait with <code>threefold tour starter.skate --tour fingerboard --viewport 390x844</code>. The <a href="docs/verification.html#testing-a-phone-viewport">viewport guide</a> also covers rotation and replay.</p>
       <p>Run <code>threefold tour starter.wave_shooter --tour controller</code> to test aiming, disconnect and restart with a <a href="docs/verification.html#testing-controller-input">simulated standard controller</a>. Check the physical device separately. Validation flags unknown assertions and malformed gestures before the game builds.</p>
@@ -245,22 +259,24 @@ npm run play</code></pre>
         <tbody>
           <tr><td><code>init [dir] [--quickstart id] [--set key=value] [--force]</code></td><td>Scaffold a standalone ThreeFold game project with starter scene, script, <code>AGENTS.md</code>, and skill.</td></tr>
           <tr><td><code>skill [show|install]</code></td><td>Show or install the portable ThreeFold Agent Skill (<code>--claude</code>, <code>--project</code>, or global).</td></tr>
+          <tr><td><code>--version</code></td><td>Print the installed SDK version.</td></tr>
+          <tr><td><code>setup [--no-browser]</code></td><td>Prepare Defold’s builder and optionally Chromium.</td></tr>
           <tr><td><code>doctor</code></td><td>Verify Java, <code>bob.jar</code>, Node, Three.js, Playwright, Chromium, and preview project.</td></tr>
           <tr><td><code>list generators</code></td><td>List generator source IDs and related games.</td></tr>
           <tr><td><code>studio [name or scene]</code></td><td>Explore parameters locally, save recipes and export models or screenshots.</td></tr>
           <tr><td><code>list quickstarts</code></td><td>Show available starters and the default, Bellwether.</td></tr>
           <tr><td><code>list assets</code> / <code>describe &lt;id&gt;</code></td><td>Discover registered procedural assets and their parameter schemas.</td></tr>
           <tr><td><code>schema metadata</code></td><td>Print the <code>userData.threefold</code> metadata schema as JSON.</td></tr>
-          <tr><td><code>validate</code> / <code>inspect</code></td><td>Normalize, compile, type-check scripts, and inspect batches/collision/objects.</td></tr>
+          <tr><td><code>validate</code> / <code>inspect</code></td><td>Normalize, compile, type-check scripts, and inspect triangles, batches, instancing, collision, and objects.</td></tr>
           <tr><td><code>normalize &lt;file.glb|file.gltf&gt;</code></td><td>Validate and normalize a glTF model without modifying the original.</td></tr>
-          <tr><td><code>build</code></td><td>Build the game in <code>threefold.config.ts</code> for the native host or pass <code>--target html5</code>.</td></tr>
+          <tr><td><code>build</code></td><td>Build the game in <code>threefold.config.ts</code> for the native host, <code>--target html5</code>, or <code>--project-only --variant debug --entry game</code>.</td></tr>
           <tr><td><code>compile</code> / <code>build &lt;scene&gt;</code></td><td>Write IR + Defold resources, and bundle HTML5 with <code>bob.jar</code>.</td></tr>
           <tr><td><code>play &lt;scene&gt; [--host h] [--port n]</code></td><td>Build and serve the playable Defold HTML5 game on localhost by default.</td></tr>
           <tr><td><code>render</code> / <code>preview</code></td><td>Capture Defold or browser screenshots, or launch a Three.js visual preview without gameplay scripts.</td></tr>
           <tr><td><code>tour</code> / <code>compare</code></td><td>Run scripted gameplay tours, visual diffs, or graybox-vs-final behaviour diffs.</td></tr>
           <tr><td><code>record</code> / <code>replay</code></td><td>Frame-locked input recording and deterministic replay with divergence detection.</td></tr>
           <tr><td><code>verify-build</code> / <code>evidence</code> / <code>checkpoint</code></td><td>Clean-copy checks, evidence reports, and SDK checkout snapshots.</td></tr>
-          <tr><td><code>verify-geometry</code> / <code>verify-resources</code></td><td>Lossless triangle-oracle batching check and SHA-256 manifest verification.</td></tr>
+          <tr><td><code>verify-geometry</code> / <code>verify-resources</code></td><td>Check triangle equivalence, shared Model geometry and ordered instance copies, and SHA-256 manifests.</td></tr>
           <tr><td><code>test</code></td><td>Run the ThreeFold test suite (<code>tests/*.test.mjs</code>).</td></tr>
         </tbody>
       </table></div>
@@ -275,6 +291,7 @@ npm run play</code></pre>
         <li><a href="docs/generators.html">Studio and generators</a></li>
         <li><a href="docs/agent-guide.html">Coding agents</a></li>
         <li><a href="docs/authoring.html">Authoring with Three.js</a></li>
+        <li><a href="docs/instancing.html">GPU instancing</a></li>
         <li><a href="docs/scripting.html">Gameplay scripting</a></li>
         <li><a href="docs/components.html">Defold components</a> (game builds, HUD and custom entry points)</li>
         <li><a href="docs/verification.html">Testing and verification</a></li>

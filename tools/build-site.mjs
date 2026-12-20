@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripTypeScriptTypes } from 'node:module';
 import { stageBuild } from '../sdk/tools/stage-build.mjs';
+import { editorBenchmarks } from './editor-benchmarks.mjs';
 import { renderGuides } from './render-guides.mjs';
 import { studioEntries, quickstarts } from '../sdk/packages/cli/starters.mjs';
 import { serve } from '../sdk/packages/preview/automation/session.mjs';
@@ -29,6 +30,15 @@ async function writeSite(dest) {
   const entries = await studioEntries();
   const publicFiles = { recursive: true, filter: file => !path.basename(file).startsWith('.') };
   fs.cpSync(path.join(root, 'site'), dest, publicFiles);
+  const prompt = fs.readFileSync(path.join(root, 'site/install.txt'), 'utf8').trim();
+  const setup = 'npm install -g https://threefold.build/downloads/threefold.tgz\nthreefold setup && threefold doctor';
+  const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  for (const page of ['index.html', 'docs.html']) {
+    write(page, fs.readFileSync(path.join(root, 'site', page), 'utf8')
+      .replace('<!-- editor-benchmarks -->', editorBenchmarks())
+      .replace('<!-- install-command -->', () => escape(setup))
+      .replace('<!-- install-prompt -->', () => escape(prompt)));
+  }
   // Only the published guide sources and agent files belong in the public archive.
   fs.cpSync(path.join(sdk, 'docs'), path.join(dest, 'docs'), publicFiles);
   for (const file of ['AGENTS.md', 'skills/threefold/SKILL.md', 'stdlib/postfx/README.md']) copy(file);
@@ -78,7 +88,7 @@ async function writeSite(dest) {
     copy('node_modules/three/examples/jsm/' + name + '.js', 'vendor/addons/' + name + '.js');
   for (const name of ['index','params','canvas','gltf','probes','stage','rng','thin','functional','audio','rig'])
     copy('packages/authoring/' + name + '.mjs');
-  for (const name of ['scene/ao','scene/uv','compiler/ao','compiler/lighting','compiler/lightgrid'])
+  for (const name of ['scene/ao','scene/uv','compiler/ao','compiler/instances','compiler/lighting','compiler/lightgrid'])
     copy('packages/' + name + '.mjs');
   copy('stdlib/flashlight.mjs');
   for (const file of fs.readdirSync(path.join(sdk, 'packages/generators'))) {
@@ -104,7 +114,8 @@ async function writeSite(dest) {
     return { ...entry, source: '/' + rel };
   });
   copy('scenes/lib/soundtrack.js');
-  copy('scenes/instances.js'); // linked from the authoring guide
+  copy('scenes/instances.js'); // linked from the authoring and instancing guides
+  copy('scenes/instance_controls.js'); // linked from the instancing guide
   write('api/studio.json', JSON.stringify({ selected: 'gen.deck', entries: catalog, initial: {} }));
 }
 

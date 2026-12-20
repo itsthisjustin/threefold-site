@@ -1,5 +1,7 @@
 // Release data is separate from the static site. One stable object switches
 // Sparkle and the website to the same immutable, previously verified ZIP.
+import cli from './cli.json' with { type: 'json' };
+const cliArchive = /^threefold-\d+\.\d+\.\d+\.tgz$/;
 const latest = '/downloads/ThreeFold-Editor-mac.zip';
 const feed = '/updates/editor/appcast.xml';
 const metadata = '/updates/editor/latest.json';
@@ -36,14 +38,15 @@ function byteRange(header, size) {
   return { offset: start, length: end - start + 1 };
 }
 
-async function zip(request, bucket, file) {
+async function archive(request, bucket, file) {
   // Only the public release namespace is reachable. Never forward an arbitrary R2 key.
-  if (!basename.test(file)) return fail(404);
-  const key = 'editor/packages/' + file;
+  const sdk = cliArchive.test(file);
+  if (!sdk && !basename.test(file)) return fail(404);
+  const key = (sdk ? 'cli/packages/' : 'editor/packages/') + file;
   const info = await bucket.head(key);
   if (!info) return fail(404);
   const headers = {
-    'Content-Type': 'application/zip',
+    'Content-Type': sdk ? 'application/gzip' : 'application/zip',
     'Content-Disposition': 'attachment; filename="' + file + '"',
     'X-Content-Type-Options': 'nosniff',
     'Accept-Ranges': 'bytes',
@@ -79,8 +82,18 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return fail(405, { Allow: 'GET, HEAD' });
     const bucket = env.EDITOR_RELEASES;
     try {
+      // The CLI has its own immutable packages. A site deploy promotes the
+      // tested CLI version without touching the editor's automatic updates.
+      if (pathname === '/downloads/threefold.tgz') {
+        return new Response(null, { status: 302, headers: { ...noCache, Location: site + '/downloads/' + cli.file } });
+      }
+      if (pathname === '/downloads/threefold.json') {
+        return new Response(request.method === 'HEAD' ? null : JSON.stringify(cli), {
+          headers: { ...noCache, 'Content-Type': 'application/json; charset=utf-8' },
+        });
+      }
       if (pathname.startsWith('/downloads/') && pathname !== latest) {
-        return await zip(request, bucket, pathname.slice('/downloads/'.length));
+        return await archive(request, bucket, pathname.slice('/downloads/'.length));
       }
       if (![latest, feed, metadata].includes(pathname)) return fail(404);
       const current = await bucket.get(stableKey);

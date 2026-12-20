@@ -201,6 +201,32 @@ nav.nav-links a.active { color: var(--text); background: rgba(255, 255, 255, 0.0
 .editor summary { font-size: .88rem; font-weight: 500; cursor: pointer; width: fit-content; }
 .editor summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .editor .sec-head details p { margin-top: 10px; font-size: .9rem; }
+.bench { margin-top: 56px; padding-top: 36px; border-top: 1px solid var(--line-2); font-variant-numeric: tabular-nums; }
+.bench-stat dd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bench-head h3 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 550; letter-spacing: -.025em; }
+.bench-head p { color: var(--text-2); font-size: .86rem; }
+.bench-head p { margin: 5px 0 0; }
+.bench-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 32px 0 0; }
+.bench-stat { display: grid; grid-template-rows: 1fr auto auto auto auto auto; }
+.bench-stat:not(:first-child) { border-left: 1px solid var(--line-2); padding-left: 3.4vw; }
+.bench-stat:not(:last-child) { padding-right: 3.4vw; }
+.bench-stat dt { font-size: .96rem; font-weight: 500; letter-spacing: -.01em; }
+.bench-stat dd { margin: 0; font-family: var(--mono); font-size: .84rem; }
+.bench-stat dd span { font-family: var(--sans); }
+.bench-stat .bench-delta { color: var(--teal); font-family: var(--sans); font-weight: 500; font-size: clamp(2.3rem, 4vw, 3.25rem); line-height: 1.1; letter-spacing: -.05em; margin: 7px 0 20px; }
+.bench-stat dd:nth-last-child(2) { color: var(--text-2); }
+.bench-stat .bench-bar { height: 4px; margin: 6px 0 12px; background: var(--metal-2); border-radius: 4px; overflow: hidden; }
+.bench-bar::before { content: ""; width: var(--share); height: 100%; background: var(--teal); }
+.bench-bar:last-child::before { background: var(--text-3); }
+@media (max-width: 780px) {
+  .bench { margin-top: 36px; padding-top: 28px; }
+  .bench-stats { grid-template-columns: 1fr; gap: 16px; margin: 24px 0 12px; }
+  .bench-stat { grid-template-columns: 1fr auto; grid-template-rows: auto; align-items: center; gap: 0 10px; }
+  .bench-stat:not(:first-child), .bench-stat:not(:last-child) { border: 0; padding: 0; }
+  .bench-stat dt, .bench-stat .bench-delta { margin: 0 0 10px; }
+  .bench-stat .bench-delta { font-size: 1.72rem; grid-column: 2; }
+  .bench-stat dd { grid-column: 1/-1; }
+}
 .editor-preview { display: block; position: relative; cursor: zoom-in; }
 .editor-preview::before {
   content: ""; position: absolute; inset: -15px; border-radius: 35%;
@@ -398,28 +424,26 @@ nav.nav-links a.active { color: var(--text); background: rgba(255, 255, 255, 0.0
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 .term-copy:hover, .copy-btn:hover { color: var(--text); border-color: var(--teal); }
-.skill-link-row { margin-top: 20px; }
-.skill-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 15px 6px 7px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  color: var(--text-2);
-  font-size: 0.86rem;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-.skill-pill:hover { text-decoration: none; color: var(--text); border-color: var(--line-2); }
-.skill-badge {
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--text);
-  background: var(--metal-3);
-  border: 1px solid var(--line-2);
-  padding: 2px 9px;
-  border-radius: 999px;
+.agent-install { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 24px 26px; }
+.agent-install h2 { margin: 0; font-size: 1.16rem; font-weight: 570; letter-spacing: -.025em; }
+.agent-install p, .terminal-install > p { color: var(--text-2); font-size: .89rem; margin: 5px 0 0; }
+.agent-install a, .prompt-actions a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+[data-copy-prompt] { min-width: 195px; flex-shrink: 0; font-family: var(--sans); cursor: pointer; justify-content: center; }
+.prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: .9rem; }
+.terminal-install { margin-top: 16px; }
+.terminal-install summary { width: fit-content; margin: auto; font-size: .9rem; color: var(--text-2); cursor: pointer; padding: 6px; }
+.terminal-install summary:hover { color: var(--text); }
+.terminal-install > p { margin-bottom: 14px; }
+#term-cmd { white-space: pre-wrap; overflow-wrap: anywhere; }
+.term-cmd-wrap { align-items: baseline; }
+#install-prompt { overflow-wrap: anywhere; color: var(--text); line-height: 1.68; user-select: text; }
+#agents, #install { scroll-margin-top: 76px; }
+@media (max-width: 680px) {
+  .agent-install { flex-direction: column; align-items: stretch; padding: 20px; gap: 15px; }
+  .terminal-install .term-body { flex-direction: column; align-items: stretch; font-size: .8rem; }
+  .term-copy { min-height: 36px; }
+  .terminal-install .term-cursor { display: none; }
+  .agent-prereq .prompt-actions { flex-direction: column; align-items: stretch; text-align: center; }
 }
 
 /* Sections */
@@ -931,7 +955,6 @@ footer.site-footer:has(.bare) { padding: 28px 0; }
   .blueprint-cta { padding: 88px 0; }
   .term-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
   .term-tab { padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; }
-  .skill-pill { border-radius: 14px; text-align: left; }
 }
 @media (max-width: 600px) and (max-height: 720px) {
   .hero { padding-top: 14px; }

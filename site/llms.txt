@@ -3,17 +3,17 @@
 > Three.js in, native Defold games out, built and verified by coding agents.
 > Website: https://threefold.build | Repository: https://github.com/itsthisjustin/threefold
 
-ThreeFold compiles Three.js worlds (geometry, PBR materials, clustered point/spot lights up to 128 per cell, L2 SH light probes, custom ShaderMaterial GLSL with declared render passes (shadow maps, render targets, post-processing), glTF, animations, rigs, GPU skinning, morph targets, sound, first-person viewmodels) and TypeScript gameplay scripts into native Defold resources, with gameplay compiled to Lua. The CLI supports headless HTML5 runs, native macOS tours, Three.js vs Defold pixel diffs, and frame-locked HTML5 input replays.
+ThreeFold compiles Three.js worlds (geometry, PBR materials, GPU instancing via `THREE.InstancedMesh` to shared Defold Models, clustered point/spot lights up to 128 per cell, trilinear L2 SH light probe grids, custom ShaderMaterial GLSL with declared render passes (shadow maps, render targets, post-processing), glTF, animations, rigs, GPU skinning, morph targets, sound, first-person viewmodels) and TypeScript gameplay scripts into native Defold resources, with gameplay compiled to Lua. The CLI supports headless HTML5 runs, native macOS tours, Three.js vs Defold pixel diffs, and frame-locked HTML5 input replays.
 
 Three.js, Node, and TypeScript are development tools only. Use Defold to package and test releases on desktop, mobile, web, and consoles. Console builds require platform approval and SDK access.
 
-Run threefold build from the game root with threefold.config.ts for a native release or add --target html5 for web. Opt-in post-processing (`effects`: `scale`, `ao`, `bloom`, `grade`, `blur`, `sky`, `bodycam`) installs only the selected passes and samplers. Custom `main` and `buildComponents` scripts can import `setCamera` (with `exposure` and `ortho`) and `setSpotlight` from `threefold/runtime`. See docs/components.md for project settings.
+Run `threefold build` from the game root with `threefold.config.ts` for a native release, add `--target html5` for web, or pass `--project-only --variant debug --entry game` to export `.build/project` with `.threefold-debug.json` TypeScript line maps without running Bob. Use `limits: { textureSize }` to cap ordinary world texture dimensions per target. Opt-in post-processing (`effects`: `scale`, `ao`, `bloom`, `grade`, `blur`, `sky`, `bodycam`) installs only the selected passes and samplers. Custom `main` and `buildComponents` scripts can import `setCamera` (with `exposure` and `ortho`), `setSpotlight`, and the Model instance controls (`getInstanceCount`, `getInstance`, `setInstanceTransform`, `setInstanceColor`, `setInstanceVisible`) from `threefold/runtime`. See `docs/components.md` for project settings and `docs/instancing.md` for shared/editable `InstancedMesh` sets (`'auto'`, `'expanded'`, `'dynamic'`) and custom-collection helpers (`bakeColorBuffer`, `colorBufferGLB`, `withInstancePasses`).
 
 Write game behavior in TypeScript, including UI, input, saves and camera logic. Attach scene scripts and check the `scripts` list in `threefold validate <scene> --json`, or use `buildComponents` from `threefold/components` for projects with their own Defold collection (see `docs/components.md`). Keep Lua and renderer implementation in the SDK. Flag missing capabilities instead of building a separate Defold host for the game.
 
 ## ThreeFold Editor
 
-[Download the Mac preview](https://threefold.build/#editor) for Apple silicon and macOS 13 or later. Open a Defold project, a ThreeFold source folder or its exported Defold project. Install Defold for engine builds and debugging. The desktop editor checks for signed updates. The CLI and browser Studio work independently.
+[Download the Mac preview](https://threefold.build/#editor) for Apple silicon and macOS 13 or later. Open a Defold project, a ThreeFold source folder or its exported Defold project. Choose Download on first launch or Help → Game Tools… to install the official engine, builder, Java runtime and Lua tools (269 MB). No separate Defold editor is required. On Apple silicon, the CLI checks `JAVA`, then ThreeFold Editor’s Game Tools JDK, an existing Mac Defold install, and `java` on `PATH` (it still uses its pinned `tools/bob.jar`). Plain Defold projects work without Node.js or the ThreeFold SDK. Source projects need Node.js and the project’s SDK dependencies. The desktop editor checks daily for signed updates and installs them on quit by default. The CLI and browser Studio work independently.
 
 ## Procedural authoring
 
@@ -45,9 +45,18 @@ Use `threefold list quickstarts --json` and `threefold play starter.railway`. Ru
 
 ## Quick Start for Coding Agents
 
-Start in an SDK checkout. Follow [Getting Started](docs/getting-started.md) to install dependencies, Chromium and bob.jar, run doctor, and put threefold on PATH with `npm link`. Keep the checkout in place.
+Use the [installation prompt](https://threefold.build/install.txt) or [terminal instructions](https://threefold.build/docs.html#sdk-setup). Prefer a working local CLI. For a fresh setup, use Node.js 23.6+, npm and Java 25+. Run outside existing projects and use a writable npm prefix.
 
-1. Create a linked project in a new folder. Use `--quickstart skate`, `sidescroller`, `wave_shooter`, `railway` or `room` for another starter.
+```bash
+npm install -g https://threefold.build/downloads/threefold.tgz
+threefold setup
+threefold --version
+threefold doctor --json
+```
+
+Setup reuses ThreeFold Editor Game Tools when available. Report missing tools and failed checks. Each new game pins the SDK archive. See [release metadata](https://threefold.build/downloads/threefold.json) for the current checksum.
+
+1. Create a project in a new folder. Use `--quickstart skate`, `sidescroller`, `wave_shooter`, `railway` or `room` for another starter.
    ```bash
    threefold init my-game  # Bellwether by default. See threefold list quickstarts.
    cd my-game && npm install
@@ -73,9 +82,9 @@ Start in an SDK checkout. Follow [Getting Started](docs/getting-started.md) to i
 1. `threefold validate <scene>`: normalize, compile, and type-check TypeScript scripts.
 2. `threefold render <scene> --views all`: render in Defold and visually inspect the PNGs.
 3. `threefold compare <scene>`: pixel-diff Three.js vs Defold. Choose scene-specific limits with `--max` and `--max-changed`.
-4. `threefold tour <scene> --tour all`: drive the player through real physics and assert outcomes/events.
+4. `threefold tour <scene> --tour all`: drive the player through real physics and assert outcomes/events (including `assert: { instances: ... }` for Model instance sets).
 5. `threefold compare <scene> --behavior`: compare graybox and final outcomes for the scripted tours.
-6. `threefold verify-build <scene>` & `threefold evidence <scene>`: verify clean copies and review evidence. Only HTML5 blocks external network access. Desktop input tours are unverified by default. Use `--native-input actions` with `tour --target native` or `verify-build` for script-level checks. OS input delivery and physical devices need separate verification. Native screenshots require macOS 14+, Swift command line tools and Screen Recording permission. Check the unverified list.
+6. `threefold verify-geometry <scene>`, `threefold verify-build <scene>` & `threefold evidence <scene>`: verify triangle equivalence, shared Model geometry and ordered instance copies, clean-copy builds, and review evidence. Only HTML5 blocks external network access. Desktop input tours are unverified by default. Use `--native-input actions` with `tour --target native` or `verify-build` for script-level checks. OS input delivery and physical devices need separate verification. Native screenshots require macOS 14+, Swift command line tools and Screen Recording permission. Check the unverified list.
 
 Exit codes: `0` ok, `1` invalid/failed, `2` usage, `3` build/capture failed, `4` environment problem (`threefold doctor`).
 
@@ -86,6 +95,7 @@ Exit codes: `0` ok, `1` invalid/failed, `2` usage, `3` build/capture failed, `4`
 - [Studio and Generators](docs/generators.md)
 - [Agent Guide](docs/agent-guide.md)
 - [Authoring Guide](docs/authoring.md)
+- [GPU Instancing](docs/instancing.md)
 - [Scripting Guide](docs/scripting.md)
 - [Defold Components](docs/components.md)
 - [Verification Guide](docs/verification.md)

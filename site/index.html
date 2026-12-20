@@ -76,29 +76,33 @@
           </figure>
         </div>
 
-        <!-- Tabbed CLI Bar + Agent Skill Pill -->
-        <div class="cli-bar-wrap">
-          <div class="term-tabs">
-            <button class="term-tab active" data-term="setup">1. Clone &amp; Link</button>
-            <button class="term-tab" data-term="quickstart">2. Init Project</button>
-            <button class="term-tab" data-term="studio">3. Open Studio</button>
-            <button class="term-tab" data-term="tour">4. Test &amp; Play</button>
-          </div>
-          <div class="term-window">
-            <div class="term-body">
-              <div class="term-cmd-wrap">
-                <span class="term-prompt">$</span>
-                <span id="term-cmd">git clone https://github.com/itsthisjustin/threefold.git &amp;&amp; cd threefold &amp;&amp; npm install &amp;&amp; npx playwright-core install chromium &amp;&amp; tools/fetch-bob.sh &amp;&amp; bin/threefold doctor &amp;&amp; npm link</span><span class="term-cursor"></span>
-              </div>
-              <button class="term-copy" id="term-copy">Copy</button>
+        <div class="cli-bar-wrap" id="install">
+          <div class="term-window agent-install">
+            <div>
+              <h2>Install with your coding agent</h2>
+              <p>Paste into Codex, Claude Code, Cursor or another agent. <a href="#agents">View prompt</a></p>
             </div>
+            <button class="btn primary" type="button" data-copy-prompt aria-live="polite">Copy agent prompt</button>
           </div>
-          <div class="skill-link-row">
-            <a class="skill-pill" href="#agents">
-              <span class="skill-badge">SKILL.md</span>
-              <span>Portable instructions for Claude Code, Codex, Cursor &amp; Antigravity &rarr;</span>
-            </a>
-          </div>
+          <details class="terminal-install">
+            <summary>Install from the terminal</summary>
+            <p>Requires Node.js 23.6+ and Java 25+. <a href="docs.html#sdk-setup">Setup instructions</a></p>
+            <div class="term-tabs">
+              <button class="term-tab active" data-term="setup">1. Install CLI</button>
+              <button class="term-tab" data-term="quickstart">2. Create game</button>
+              <button class="term-tab" data-term="studio">3. Open Studio</button>
+              <button class="term-tab" data-term="tour">4. Test &amp; Play</button>
+            </div>
+            <div class="term-window">
+              <div class="term-body">
+                <div class="term-cmd-wrap">
+                  <span class="term-prompt">$</span>
+                  <span id="term-cmd"><!-- install-command --></span><span class="term-cursor"></span>
+                </div>
+                <button class="term-copy" id="term-copy">Copy</button>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -156,19 +160,19 @@
           <div class="sec-kicker">Mac preview</div>
           <h2 id="editor-title">ThreeFold Editor</h2>
           <p>Edit scenes, set breakpoints, and run your Defold game on a Mac or phone. Ask an agent for help and review its changes before applying them.</p>
-          <p>For ThreeFold games, open the TypeScript source or the exported Defold project.</p>
+          <p>Open a Defold project or switch between ThreeFold source and its export. You can build and debug without installing the Defold editor.</p>
           <a class="btn primary" href="https://threefold.build/downloads/ThreeFold-Editor-mac.zip" download aria-describedby="editor-requirements"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Mac</a>
           <div id="editor-requirements">Apple silicon · macOS 13 or later · ZIP</div>
           <details>
-            <summary>Installation and updates</summary>
-            <p>Unzip the download and drag ThreeFold Editor into Applications. Install <a href="https://defold.com/download/">Defold</a> for builds, debugging and engine tools. For ThreeFold projects, follow the <a href="docs.html#getting-started">SDK setup guide</a>.</p>
-            <p>SoFriendly signs each release and submits it to Apple for notarization. Use the ThreeFold Editor menu to check for updates or change automatic updates. This preview is still adding Defold features, so keep your project under version control.</p>
+            <summary>Installation</summary>
+            <p>Unzip the download and drag ThreeFold Editor into Applications. If prompted, choose <strong>Download</strong> to get the engine and build tools from the <a href="https://github.com/defold/defold/releases/tag/1.14.2">Defold Foundation</a> (269 MB). You can also set them up later from <strong>Help → Game Tools…</strong>.</p>
           </details>
         </div>
         <a class="editor-preview" href="images/threefold-editor.webp" target="_blank" rel="noopener" aria-label="View the full-size scene editor screenshot in a new tab">
           <img src="images/threefold-editor.webp" alt="A locomotive selected in the ThreeFold scene editor, with the collection outline, transform controls and script properties visible." width="1694" height="1188" loading="lazy" />
         </a>
       </div>
+      <!-- editor-benchmarks -->
     </section>
 
     <section class="section" id="generators">
@@ -257,8 +261,8 @@
           <div class="fold-card">
             <span class="dots" aria-hidden="true"></span>
             <div class="fold-num"><b class="holo-text">02</b> COMPILE</div>
-            <h3>Batch geometry for Defold</h3>
-            <p>ThreeFold groups static meshes by material and zone, exports textures, collision, and animations, and compiles TypeScript to Lua 5.1.</p>
+            <h3>Batch &amp; instance geometry for Defold</h3>
+            <p>ThreeFold batches static meshes by material and zone, shares compatible instanced Models, exports textures, collision, and animations, and compiles TypeScript to Lua 5.1.</p>
           </div>
           <div class="fold-card">
             <span class="dots" aria-hidden="true"></span>
@@ -360,18 +364,14 @@
       <div class="container">
         <div class="sec-head">
           <div class="sec-kicker">Get Started</div>
-          <h2>Three ways coding agents learn ThreeFold</h2>
-          <p>Clone the <a href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub repository</a> and link the CLI first, then scaffold a project or install the skill.</p>
+          <h2>Install ThreeFold with your agent</h2>
+          <p>Copy this prompt into a coding agent with terminal access. It will check your tools, install the CLI and verify it. You can also <a href="docs.html#sdk-setup">install it yourself</a>.</p>
         </div>
-
         <div class="agent-prereq lit">
-          <div class="agent-prereq-text">
-            <div class="agent-tag">Prerequisite · One-Time SDK Setup</div>
-            <p>Install from a local <a href="https://github.com/itsthisjustin/threefold" target="_blank" rel="noopener">GitHub checkout</a> (requires Node 23.6+ and Java 25+; see <a href="docs.html#getting-started">Getting Started</a>). Keep the checkout in place so new games can link to it.</p>
-          </div>
-          <div class="inline-cmd">
-            <code>git clone https://github.com/itsthisjustin/threefold.git &amp;&amp; cd threefold &amp;&amp; npm install &amp;&amp; npx playwright-core install chromium &amp;&amp; tools/fetch-bob.sh &amp;&amp; bin/threefold doctor &amp;&amp; npm link</code>
-            <button class="copy-btn">Copy</button>
+          <p id="install-prompt" tabindex="-1"><!-- install-prompt --></p>
+          <div class="prompt-actions">
+            <button class="btn primary" type="button" data-copy-prompt aria-live="polite">Copy agent prompt</button>
+            <a href="install.txt">Plain text</a>
           </div>
         </div>
 
@@ -429,6 +429,7 @@
             <div class="cap-cat holo-text">World &amp; Geometry</div>
             <ul class="cap-list">
               <li><strong>Builder &amp; Primitives:</strong> nestable local frames, bevelled boxes, walls, rods, wires, extrusions, plus native Points, Lines &amp; Sprites.</li>
+              <li><strong>GPU Instancing:</strong> <code>THREE.InstancedMesh</code> shares one indexed Defold Model across copies with per-copy transforms, tints, culling, and optional <code>dynamic</code> runtime edits.</li>
               <li><strong>glTF / GLB:</strong> GLTFLoader import + <code>threefold normalize</code> validator.</li>
               <li><strong>UV Projections:</strong> opt-in <code>box</code> (wood grain) and <code>world</code> (brick/tile) UVs.</li>
               <li><strong>Functional Contracts:</strong> swappable graybox/final visuals for doors, drawers, cabinets, items.</li>
@@ -441,7 +442,7 @@
               <li><strong>Forward PBR:</strong> GGX shading, ACES tone mapping, normal/bump/ORM/displacement maps.</li>
               <li><strong>Clustered Light Grid:</strong> point &amp; spot lights in a 3D world grid (up to 128 per cell).</li>
               <li><strong>Shadows, Foliage &amp; Weather:</strong> 2048² PCF sun shadows by default, optional flashlight shadows, <code>DoubleSide</code> materials, foliage wind, <code>thinTransmission</code>, and <code>rainExposure</code>.</li>
-              <li><strong>Light Probes &amp; IBL:</strong> CPU-raytraced L2 SH <code>LightProbeGrid</code> + prefiltered GGX envMaps.</li>
+              <li><strong>Light Probes &amp; IBL:</strong> CPU-raytraced L2 SH <code>LightProbeGrid</code> with trilinear interpolation + prefiltered GGX envMaps.</li>
               <li><strong>Custom Shaders &amp; Passes:</strong> <code>ShaderMaterial</code> GLSL translated as written, plus declared render passes for shadow maps, HDR targets and post-processing.</li>
             </ul>
           </div>
@@ -460,7 +461,7 @@
             <div class="cap-cat holo-text">TypeScript Gameplay</div>
             <ul class="cap-list">
               <li><strong>TypeScript → Lua 5.1:</strong> type-checked against <code>@ts-defold/types</code> at build time.</li>
-              <li><strong>defineScript &amp; Components:</strong> typed props, persistence, messaging, <code>setUniform</code>, lights, animation, sound, plus <code>buildComponents</code> for project-owned Defold collections.</li>
+              <li><strong>defineScript &amp; Components:</strong> typed props, persistence, messaging, instance controls, <code>setUniform</code>, lights, animation, sound, plus <code>buildComponents</code> for project-owned Defold collections.</li>
               <li><strong>Optional helpers</strong> for touch input, analog sticks, first-person controls, picking, sprite animation, route sampling, collision checks and editable terrain.</li>
               <li><strong>Post-FX &amp; GUI:</strong> optional Defold render passes for SSAO, selective depth of field, bloom, and grading. Author the GUI in Defold.</li>
             </ul>
@@ -480,7 +481,7 @@
             <div class="cap-cat holo-text">Release &amp; Integrity</div>
             <ul class="cap-list">
               <li><strong>verify-build:</strong> clean-copy SHA-256 check, workspace path scan, offline HTML5 launch.</li>
-              <li><strong>verify-geometry:</strong> compares mesh triangles before and after batching and checks exported buffers.</li>
+              <li><strong>verify-geometry:</strong> checks triangle equivalence, shared Model geometry, instance transforms and tints, and exported buffers.</li>
               <li><strong>Evidence:</strong> <code>evidence.json</code> summarizes checks, stale tour results, and gaps.</li>
               <li><strong>Checkpoints:</strong> resumable verified builds with auto-generated <code>NEXT.md</code>.</li>
             </ul>
@@ -523,6 +524,7 @@
             <li><a href="docs.html#agent-integration">Agent Integration</a></li>
             <li><a href="docs.html#studio">Studio &amp; Generators</a></li>
             <li><a href="docs.html#authoring">Authoring in Three.js</a></li>
+            <li><a href="docs/instancing.html">GPU Instancing</a></li>
             <li><a href="docs.html#scripting">TypeScript Gameplay</a></li>
             <li><a href="docs/components.html">Defold Components</a></li>
           </ul>
