@@ -31,6 +31,8 @@ From a game folder with ThreeFold 0.1.2 or later installed, run `npx threefold t
 
 [Download the Mac preview](https://threefold.build/#editor) for Apple silicon and macOS 13 or later. Open a Defold project, a ThreeFold source folder or its exported Defold project. Choose Download on first launch or Help → Game Tools… to install the official engine, builder, Java runtime and Lua tools (269 MB). No separate Defold editor is required. The installed CLI can reuse Game Tools for Java and the builder. Otherwise `threefold setup` fetches the pinned Defold builder. Supply Java 25+ through `JAVA` or `PATH`. Plain Defold projects work without Node.js or the ThreeFold SDK. Source projects need Node.js and the project’s SDK dependencies. The desktop editor checks daily for signed updates and installs them on quit by default. The CLI and browser Studio work independently.
 
+On Apple silicon with macOS 13.5 or later, ThreeFold Editor 0.1.3 offers **Help → ThreeFold CLI… → Install CLI**. It installs a private Node.js runtime and the tested SDK. **Copy terminal setup** adds it to one shell session. Projects with a local CLI use that version first. **Copy agent prompt** supplies instructions for an independent user installation. This step is optional for Defold projects. [Editor setup](https://threefold.build/docs.html#editor-setup).
+
 ## Procedural authoring
 
 Open [Silverscreen in Studio](https://threefold.build/studio?silverscreen=ocean&t=3) for [Gökay Aydoğan’s procedural films](https://github.com/gokayfem/silverscreen). See [Silverscreen in Defold](docs/generators.md#run-the-same-film-in-defold) for the local import and playable deck. For editable terrain use `gen.landscape`.

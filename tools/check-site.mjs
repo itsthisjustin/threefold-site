@@ -227,6 +227,7 @@ try {
     assert.equal(await page.locator('.agent-prereq a[href="install.txt"]').count(), 0);
     if (route.startsWith('/docs')) {
       assert.ok(await page.locator('#sdk-setup ~ #install-with-agent').isVisible());
+      assert.match(await page.locator('#editor-setup ~ p').allInnerTexts().then(p => p.join(' ')), /Help → ThreeFold CLI… → Install CLI/);
       assert.match(await page.locator('#sdk-updates + p').innerText(), /threefold update --check/);
       assert.match(await page.locator('#sdk-updates + p + p').innerText(), /threefold update --global/);
     }
