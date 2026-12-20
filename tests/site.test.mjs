@@ -66,7 +66,7 @@ test('website links resolve inside the published site, including guide and secti
     }
   }
   assert.deepEqual(publicTools, new Set(catalog.entries.map(e => e.id)));
-  for (const file of ['docs/media/bellwether.gif', 'vendor/three.LICENSE', 'AGENTS.md',
+  for (const file of ['docs/media/bellwether.gif', 'vendor/three.LICENSE', 'vendor/weedsjs.LICENSE', 'AGENTS.md',
     'skills/threefold/SKILL.md', 'stdlib/postfx/README.md']) assert.ok(fs.statSync(path.join(site, file)).isFile());
   for (const file of ['sdk', '.git', 'node_modules', 'tools', 'packages/preview/browser/server.mjs'])
     assert.ok(!fs.existsSync(path.join(site, file)), file);

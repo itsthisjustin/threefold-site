@@ -74,6 +74,8 @@ try {
     await page.waitForSelector('#frame[aria-busy="false"]');
     const [after, before] = await page.locator('#frame img').evaluateAll(async images => {
       await Promise.all(images.map(img => img.decode()));
+      if (images[0].naturalWidth !== 1920 || images[0].naturalHeight !== 1080)
+        throw Error('Expected the full HD game capture for ' + images[0].src);
       return images.map(img => img.src.split('/').pop());
     });
     assert.match(before, /-original\.webp$/);
@@ -268,7 +270,7 @@ try {
     await ready();
     assert.equal(await page.locator('#library').inputValue(), query.get('item'));
     const key = query.get('item');
-    if (['gen.tree', 'gen.vehicle', 'gen.fracture'].includes(key)) {
+    if (['gen.tree', 'gen.vehicle', 'gen.fracture', 'gen.weeds'].includes(key)) {
       await page.screenshot({path:path.join(out,key+'.png'), fullPage:true});
       const model = fs.readFileSync(await download('model'));
       assert.equal(model.subarray(0,4).toString(), 'glTF');
@@ -276,14 +278,15 @@ try {
       assert(!gltf.nodes.some(node => node.name?.startsWith('stage')), 'Keep preview lighting and ground out of exports');
       if (key !== 'gen.vehicle') {
         const repo = key === 'gen.tree' ? 'ez-tree' : 'three-pinata';
-        const source = 'https://github.com/dgreenheck/' + repo;
-        assert.match(await page.locator('#credit a').first().innerText(), /Daniel Greenheck/);
+        const source = key === 'gen.weeds' ? 'https://github.com/maxliebscher/WeedsJS' : 'https://github.com/dgreenheck/' + repo;
+        const author = key === 'gen.weeds' ? 'maxliebscher' : 'Daniel Greenheck';
+        assert((await page.locator('#credit a').first().innerText()).includes(author));
         assert.equal(await page.locator('#credit a').first().getAttribute('href'), source);
         const license = await page.locator('#credit a').last().getAttribute('href');
         const notices = fs.readFileSync(new URL('../sdk/THIRD_PARTY_NOTICES.md', import.meta.url), 'utf8');
         assert(license.startsWith(source + '/blob/') && license.endsWith('/LICENSE'));
         assert(notices.includes('[MIT](' + license + ')'), 'Studio must link the license of the pinned package');
-        assert(gltf.nodes.some(node => node.extras?.credit?.includes('Daniel Greenheck')));
+        assert(gltf.nodes.some(node => node.extras?.credit?.includes(author)));
       }
       if (key === 'gen.vehicle') {
         assert(await page.locator('#credit').isHidden());
@@ -291,6 +294,22 @@ try {
         await ready();
         assert.match(await page.locator('#credit a').first().innerText(), /Three Piñata by Daniel Greenheck/);
         await page.click('#undo');
+        await ready();
+      }
+      if (key === 'gen.weeds') {
+        const pbr = gltf.materials.find(m => m.doubleSided && m.normalTexture && m.pbrMetallicRoughness?.baseColorTexture);
+        assert(pbr?.pbrMetallicRoughness.metallicRoughnessTexture);
+        assert(gltf.images.length >= 3 && gltf.images.every(image => image.bufferView !== undefined));
+        assert(gltf.meshes.every(m => m.primitives.every(p => 'TEXCOORD_0' in p.attributes && 'COLOR_0' in p.attributes)));
+        assert(await page.locator('#param-species option').count() >= 177);
+        await page.selectOption('#param-species', 'yellowIris');
+        await ready();
+        await page.selectOption('#view', 'detail');
+        assert(fs.statSync(await download('png')).size > 10000);
+        await page.reload();
+        await ready();
+        assert.equal(await page.locator('#param-species').inputValue(), 'yellowIris');
+        await page.selectOption('#param-species', 'wildflowers');
         await ready();
       }
       if (key === 'gen.tree') {

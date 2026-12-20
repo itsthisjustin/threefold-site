@@ -1,6 +1,7 @@
 // The public Studio runs the same generator modules as the CLI. Limit the
 // static bundle to browser code, public docs and registered artwork.
 import fs from 'node:fs';
+import { buildSync } from 'esbuild';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +32,9 @@ async function writeSite(dest) {
   // Only the published guide sources and agent files belong in the public archive.
   fs.cpSync(path.join(sdk, 'docs'), path.join(dest, 'docs'), publicFiles);
   for (const file of ['AGENTS.md', 'skills/threefold/SKILL.md', 'stdlib/postfx/README.md']) copy(file);
+  // Keep the server-side compiler out of the public browser bundle.
+  write('docs/roadmap.md', read('docs/roadmap.md').replaceAll(
+    '(../packages/compiler/', '(https://github.com/itsthisjustin/threefold/blob/release/packages/compiler/'));
   renderGuides(dest);
   fs.copyFileSync(path.join(dest, 'images/logo.webp'), path.join(dest, 'logo.webp'));
   const base = 'packages/preview/browser/';
@@ -44,7 +48,22 @@ async function writeSite(dest) {
     'three/addons/': '/vendor/addons/',
     'threefold/authoring': '/packages/authoring/index.mjs',
   };
-  // Reference the authors' published builds. Do not mirror their code,
+  // WeedsJS is a source dependency. Bundle its CPU entry point at the
+  // SDK lockfile revision, sharing the same Three.js instance as Studio.
+  const weeds = buildSync({
+    stdin: {
+      contents: "export { createPlantGeometry, createStandGeometry, plantCatalog, getPlantMap, getHedgePlan } from 'weedsjs/geometry';",
+      resolveDir: sdk,
+    },
+    bundle: true, external: ['three'], format: 'esm', platform: 'browser',
+    target: 'es2022', minify: true, write: false,
+    banner: { js: '/*! WeedsJS © 2026 maxliebscher · https://github.com/maxliebscher/WeedsJS · MIT · /vendor/weedsjs.LICENSE */' },
+  }).outputFiles[0].contents;
+  const url = 'vendor/weedsjs-' + createHash('sha256').update(weeds).digest('hex').slice(0, 12) + '.js';
+  write(url, weeds);
+  copy('node_modules/weedsjs/LICENSE', 'vendor/weedsjs.LICENSE');
+  imports['weedsjs/geometry'] = '/' + url;
+  // Reference the other authors' published builds. Do not mirror their code,
   // presets or texture directories in the site or the SDK repository.
   const integrity = {};
   for (const name of ['@dgreenheck/ez-tree', '@dgreenheck/three-pinata']) {
@@ -85,6 +104,7 @@ async function writeSite(dest) {
     return { ...entry, source: '/' + rel };
   });
   copy('scenes/lib/soundtrack.js');
+  copy('scenes/instances.js'); // linked from the authoring guide
   write('api/studio.json', JSON.stringify({ selected: 'gen.deck', entries: catalog, initial: {} }));
 }
 

@@ -24,6 +24,12 @@ during the website build. The parser stays in the development toolchain.
 Copyright © 2018+ MarkedJS and © 2011–2018 Christopher Jeffrey.
 See its [license and bundled notices](https://github.com/markedjs/marked/blob/v18.4.2/LICENSE).
 
+## WeedsJS
+
+[WeedsJS](https://github.com/maxliebscher/WeedsJS) is © 2026 maxliebscher.
+Studio bundles its geometry module from the SDK lockfile. The published
+[MIT license](https://threefold.build/vendor/weedsjs.LICENSE) accompanies the bundle.
+
 ## Studio and examples
 
 The [SDK notices](https://github.com/itsthisjustin/threefold/blob/release/THIRD_PARTY_NOTICES.md)
