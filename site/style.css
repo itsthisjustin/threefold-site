@@ -883,6 +883,8 @@ table.ref-table th { font-family: var(--mono); font-weight: 500; color: var(--te
 .guide-game { margin:20px 0 24px; }
 .guide-game img { width:100%; }
 .guide-game figcaption { margin-top:10px; }
+.guide-examples { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 280px),1fr)); gap:20px; margin:20px 0 24px; }
+.guide-examples figure { margin:0; }
 .guide .table-scroll { margin:16px 0 24px; }
 .guide table.ref-table { margin:0; overflow-wrap:normal; }
 .guide td:first-child { min-width:9rem; }

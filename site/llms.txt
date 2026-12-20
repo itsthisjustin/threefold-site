@@ -1,15 +1,21 @@
 # ThreeFold
 
-> Three.js in, native Defold games out, built and verified by coding agents.
+> Build 3D games with Three.js and TypeScript, automate playtests and ship web, desktop and mobile versions from one project.
 > Website: https://threefold.build | Repository: https://github.com/itsthisjustin/threefold
 
-ThreeFold compiles Three.js worlds (geometry, PBR materials, automatic GPU instancing for ordinary meshes and `THREE.InstancedMesh`, runtime object factories, clustered point/spot lights up to 128 per cell, trilinear L2 SH light probe grids, custom ShaderMaterial GLSL with declared render passes (shadow maps, render targets, post-processing), glTF, animations, rigs, GPU skinning, morph targets, sound, first-person viewmodels) and TypeScript gameplay scripts into native Defold resources, with gameplay compiled to Lua. The CLI supports headless HTML5 runs, native macOS tours, Three.js vs Defold pixel diffs, and frame-locked HTML5 input replays.
+ThreeFold provides five playable starter games with keyboard, touch and controller support. You or a coding agent can change a level, run a scripted playtest in the built game and check the result from the terminal. ThreeFold compiles the world and gameplay into a project for Defold, the engine that runs the game and packages it for each platform. TypeScript gameplay compiles to Lua.
+
+The SDK supports glTF, PBR materials, automatic GPU instancing for ordinary meshes and `THREE.InstancedMesh`, object factories, clustered point and spot lights up to 128 per cell, trilinear L2 SH light probe grids, custom ShaderMaterial GLSL, declared render passes, shadow maps, render targets, post-processing, animations, rigs, GPU skinning, morph targets, sound and first-person viewmodels. The CLI supports headless HTML5 runs, native macOS tours, Three.js vs Defold pixel diffs and frame-locked HTML5 input replays.
 
 Three.js, Node, and TypeScript are development tools only. Use Defold to package and test releases on desktop, mobile, web, and consoles. Console builds require platform approval and SDK access.
 
 Run `threefold build` from the game root with `threefold.config.ts` for a native release, add `--target html5` for web, or pass `--project-only --variant debug --entry game` to export `.build/project` with `.threefold-debug.json` TypeScript line maps without running Bob. Use `limits: { textureSize }` to cap ordinary world texture dimensions per target. Opt-in post-processing (`effects`: `scale`, `ao`, `bloom`, `grade`, `blur`, `sky`, `bodycam`) installs only the selected passes and samplers. Custom `main` and `buildComponents` scripts can import `setCamera` (with `exposure` and `ortho`), `setSpotlight`, and the Model instance controls (`getInstanceCount`, `getInstance`, `setInstanceTransform`, `setInstanceColor`, `setInstanceVisible`) from `threefold/runtime`. See `docs/components.md` for project settings and `docs/instancing.md` for shared and editable `InstancedMesh` sets (`'auto'`, `'expanded'`, `'dynamic'`, `'pool'`) and custom-collection helpers (`bakeColorBuffer`, `colorBufferGLB`, `withInstancePasses`).
 
 Write game behavior in TypeScript, including UI, input, saves and camera logic. Attach scene scripts and check the `scripts` list in `threefold validate <scene> --json`, or use `buildComponents` from `threefold/components` for projects with their own Defold collection (see `docs/components.md`). Keep Lua and renderer implementation in the SDK. Flag missing capabilities instead of building a separate Defold host for the game.
+
+## Choosing between ThreeFold and ThreeRT
+
+Choose [ThreeFold](docs/threefold-vs-threert.md) to start from a working game, automate playtests and take the same gameplay code from a browser prototype to native releases. Choose [ThreeRT](https://github.com/meshy-dev/ThreeRT) to keep a live Three.js scene graph and JavaScript game loop or use hardware ray tracing on supported GPUs. Both support glTF, skeletal animation, morphs, instancing, PBR and shadows. The [10,000-box measurements](docs/instancing.md#automatic-sharing-of-ordinary-meshes) compare two ThreeFold configurations. They show storage and memory savings and a longer 95th percentile frame interval.
 
 ## Choosing how to repeat an object
 
@@ -19,7 +25,7 @@ Write game behavior in TypeScript, including UI, input, saves and camera logic. 
 - [Gameplay objects](docs/spawning.md) use a rigid group or mesh with an explicit `id` and `spawnable: { capacity: 24 }`. From a scene script import `spawnObject`, `cloneObject`, `reparentObject` and `destroyObject` from `threefold/runtime`. Each copy has fresh script state and inherits authored meshes, collision and picking. Use `onDestroy` to release resources. The original stays in the scene. Copies are transient, so use a persistent owner to recreate them after load. A custom TypeScript `main` replaces scene script dispatch.
 - [Lighting](docs/authoring.md#lighting-and-light-probes) defaults to Three.js ACES filmic tone mapping and sRGB transfer functions. Use `export const lighting = { toneMapping: 'legacy' }` to compare the original curve. Custom shaders control their own color output.
 
-In the SDK checkout run `bin/threefold tour scenes/freight.js --tour delivery`, `bin/threefold tour scenes/instance_pool.js --tour reuse` and `bin/threefold inspect scenes/pines.js --json`. Use `threefold schema metadata` to check which options the installed SDK supports.
+From a game folder with ThreeFold 0.1.2 or later installed, run `npx threefold tour node_modules/threefold/scenes/freight.js --tour delivery`, `npx threefold tour node_modules/threefold/scenes/instance_pool.js --tour reuse` and `npx threefold inspect node_modules/threefold/scenes/pines.js --json`. Use `npx threefold schema metadata` to check which options the project’s SDK supports.
 
 ## ThreeFold Editor
 
@@ -103,6 +109,7 @@ Exit codes: `0` ok, `1` invalid/failed, `2` usage, `3` build/capture failed, `4`
 ## Documentation
 
 - [Documentation Portal](docs.html)
+- [ThreeFold vs. ThreeRT](docs/threefold-vs-threert.md)
 - [Getting Started](docs/getting-started.md)
 - [Studio and Generators](docs/generators.md)
 - [Agent Guide](docs/agent-guide.md)

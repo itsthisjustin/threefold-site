@@ -71,6 +71,17 @@ test('website links resolve inside the published site, including guide and secti
   for (const file of ['sdk', '.git', 'node_modules', 'tools', 'packages/preview/browser/server.mjs'])
     assert.ok(!fs.existsSync(path.join(site, file)), file);
   assert.ok(!read(path.join(site, 'api/studio.json')).includes(root));
+  const agent = read(path.join(site, 'llms.txt'));
+  const portal = read(path.join(site, 'docs.html'));
+  assert.ok(agent.includes('(docs/threefold-vs-threert.md)'));
+  assert.ok(portal.includes('href="docs/threefold-vs-threert.html"'));
+  for (const name of ['spawnObject', 'cloneObject', 'reparentObject', 'destroyObject', 'onDestroy',
+    'acquireInstance', 'updateInstance', 'releaseInstance', 'toneMapping', 'autoInstance']) {
+    assert.ok(agent.includes(name), 'Missing from llms.txt: ' + name);
+  }
+  for (const file of ['freight.js', 'instance_pool.js', 'pines.js', 'scripts/parcel.ts', 'scripts/wagon.ts', 'scripts/pool.ts']) {
+    assert.equal(read(path.join(site, 'scenes', file)), read(path.join(root, 'sdk/scenes', file)));
+  }
 });
 
 test('the site lists every declared scene callback and runtime function exactly once', () => {

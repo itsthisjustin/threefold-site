@@ -261,6 +261,16 @@ try {
     await page.locator('article img').evaluateAll(imgs=>Promise.all(imgs.map(i=>{i.loading='eager';return i.decode();})));
     await page.screenshot({path:path.join(out,shot+'.png')});
   };
+  const checkCopies = async (suffix = '') => {
+    await guideCheck('/docs/threefold-vs-threert.html#build-a-level-with-repeated-objects', 'comparison' + suffix);
+    const examples = await page.locator('.guide-examples img').evaluateAll(images =>
+      images.map(img => ({ top: img.offsetTop, width: img.naturalWidth })));
+    assert.deepEqual(examples.map(img => img.width), [1280, 1280]);
+    assert.equal(examples[0].top === examples[1].top, page.viewportSize().width > 600);
+    await guideCheck('/docs/spawning.html#load-and-unload-the-wagon', 'spawning' + suffix);
+    await guideCheck('/docs/instancing.html#reuse-pool-slots', 'pools' + suffix);
+  };
+  await checkCopies();
   await guideCheck('/docs/starters.html#orchard-line','starters');
   assert.equal(await page.locator('.guide-game img').count(), catalog.entries.filter(e=>e.id.startsWith('starter.')).length);
   await guideCheck('/docs/scripting.html#animation-events','script-guide');
@@ -449,7 +459,10 @@ try {
   const file = await download('recipe');
   const settings = await page.locator('#command').innerText();
   await page.click('#reset'); await ready();
-  await page.setInputFiles('#file', file); await ready();
+  await page.setInputFiles('#file', file);
+  // The old preview stays ready until Studio finishes reading the file.
+  await page.waitForFunction(() => document.getElementById('file').files.length === 0);
+  await ready();
   assert.equal(await page.locator('#command').innerText(), settings);
   assert.equal(fs.readFileSync(await download('model')).subarray(0,4).toString(), 'glTF');
   assert.equal(fs.readFileSync(await download('png')).subarray(1,4).toString(), 'PNG');
@@ -486,6 +499,7 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 844 });
   for(const guide of guides) await visit(guide);
+  await checkCopies('-mobile');
   await guideCheck('/docs/starters.html#orchard-line','starters-mobile');
   await guideCheck('/docs/scripting.html#animation-events','script-guide-mobile');
   for (const name of ['index','docs','studio']) {

@@ -66,8 +66,10 @@
     <article class="docs-content">
       <h1>ThreeFold Documentation</h1>
       <p>
-        ThreeFold translates <strong>Three.js</strong> scenes and <strong>TypeScript</strong> gameplay scripts into a <strong>Defold</strong> project with native resources and Lua gameplay. Test the HTML5 build in headless Chromium or run desktop tours on macOS. Use Defold for <a href="index.html#platforms">release builds</a>. Console builds require platform approval and SDK access.
+        Build a 3D game in <strong>Three.js</strong> and <strong>TypeScript</strong>. Start with a <a href="#quickstarts">playable game</a>, change a level and <a href="#the-loop">run a playtest</a> from the terminal. You can share a web build and release native versions for desktop and mobile from the same project.
       </p>
+
+      <p>ThreeFold turns your work into a project for <strong>Defold</strong>, the game engine that runs your game and provides tools for <a href="index.html#platforms">each release platform</a>. See <a href="docs/threefold-vs-threert.html">ThreeFold vs. ThreeRT</a> for a comparison of development, playtesting and publishing.</p>
 
       <h2 id="getting-started">Getting Started</h2>
       <h3 id="sdk-setup">Install from the terminal</h3>
@@ -223,10 +225,10 @@ npm run play</code></pre>
         <li><a href="docs/instancing.html#reuse-pool-slots"><strong>Reusable slots</strong></a> use <code>instances: 'pool'</code>. Acquire a hidden slot, change it through the returned handle and release it when the effect ends.</li>
         <li><a href="docs/spawning.html"><strong>Gameplay objects</strong></a> use a rigid template with an id and <code>spawnable: { capacity: 24 }</code>. In the freight example, a scene script loads two parcels onto a wagon, detaches one and removes the other with its children.</li>
       </ul>
-      <p>Try the examples from an SDK checkout.</p>
-      <div class="code-wrap"><div class="code-bar"><span>Terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code>bin/threefold inspect scenes/pines.js --json
-bin/threefold tour scenes/instance_pool.js --tour reuse
-bin/threefold tour scenes/freight.js --tour delivery</code></pre></div>
+      <p>Run these examples from a game folder with ThreeFold 0.1.2 or later installed. <code>npx</code> uses the project’s SDK.</p>
+      <div class="code-wrap"><div class="code-bar"><span>Terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code>npx threefold inspect node_modules/threefold/scenes/pines.js --json
+npx threefold tour node_modules/threefold/scenes/instance_pool.js --tour reuse
+npx threefold tour node_modules/threefold/scenes/freight.js --tour delivery</code></pre></div>
 
       <h2 id="scripting">TypeScript Gameplay</h2>
       <p>Attach scripts via <code>userData.threefold.script</code> (<code>'./scripts/foo.ts'</code> or <code>'threefold:hinge'</code>) and <code>props</code>. A single asset can carry its own script on the returned object. Give it a stable <code>id</code>. Scripts are type-checked against <code>@ts-defold/types</code> and <code>threefold/runtime</code>, and compiled to Lua 5.1.</p>
@@ -313,6 +315,7 @@ bin/threefold tour scenes/freight.js --tour delivery</code></pre></div>
         <li><a href="docs/generators.html">Studio and generators</a></li>
         <li><a href="docs/agent-guide.html">Coding agents</a></li>
         <li><a href="docs/authoring.html">Authoring with Three.js</a></li>
+        <li><a href="docs/threefold-vs-threert.html">ThreeFold vs. ThreeRT</a></li>
         <li><a href="docs/instancing.html">GPU instancing and pools</a></li>
         <li><a href="docs/spawning.html">Spawning objects from TypeScript</a></li>
         <li><a href="docs/scripting.html">Gameplay scripting</a></li>
