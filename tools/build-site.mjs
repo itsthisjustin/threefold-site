@@ -109,11 +109,11 @@ async function writeSite(dest) {
     if (entry.id.startsWith('starter.')) {
       copy(rel);
       const files = quickstarts[entry.starter].files || ['lib/showcase.js', 'showcase_' + entry.starter + '.js'];
-      for (const name of files) if (/\.(js|png|jpe?g)$/i.test(name)) copy('scenes/' + name);
+      for (const name of ['lib/soundtrack.js', ...files])
+        if (/\.(js|png|jpe?g)$/i.test(name)) copy(path.posix.join(path.posix.dirname(rel), name));
     }
     return { ...entry, source: '/' + rel };
   });
-  copy('scenes/lib/soundtrack.js');
   // Publish the examples linked by the guides, including local imports.
   for (const example of ['instances.js', 'instance_controls.js', 'instance_pool.js',
     'pines.js', 'freight.js', 'scripts/instances.ts', 'scripts/pool.ts', 'scripts/parcel.ts', 'scripts/wagon.ts'])
